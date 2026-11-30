@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { Pool } = require('pg');
 const path = require('path');
-const app = express();
+cost app = express();
 const http = require('http').createServer(app);
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
