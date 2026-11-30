@@ -1,100 +1,1166 @@
-// MADA MLALAO - SERVER COMPLET FARANY - WALLET UNIQUE - PARTY + LOTO 1$
-const express = require('express');
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
-const { Pool } = require('pg');
-const path = require('path');
-cost app = express();
-const http = require('http').createServer(app);
-app.use(express.json());
-app.use(express.static(path.join(__dirname)));
-const JWT_SECRET = process.env.JWT_SECRET || "mada-mlalao-secret-2026";
-const ADMIN_KEY = process.env.ADMIN_KEY || "admin123";
+// MADA MLALAO - SERVER.JS
+// Compatible avec le index.html fourni
+// PostgreSQL : comptes, dépôts, historique, support et tickets LUCKY
+
+const express = require("express");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const { Pool } = require("pg");
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
 const DATABASE_URL = process.env.DATABASE_URL;
-const pool = new Pool({ connectionString: DATABASE_URL, ssl: DATABASE_URL && DATABASE_URL.includes('render.com') ? { rejectUnauthorized: false } : false });
+const JWT_SECRET = process.env.JWT_SECRET;
+const ADMIN_KEY = process.env.ADMIN_KEY;
 
-// PARTY - @ MEMOIRE - FA TSY DB - Mandeha na tsy misy DB aza
-global.parties = global.parties || {};
-
-let wallets = [
-  { network: "YAS MONEY", address: "0340262175 - Nom: Paul", type: "mobile", pays: "MG" },
-  { network: "ORANGE MONEY", address: "0373569233 - Nom: Romario", type: "mobile", pays: "MG" },
-  { network: "AIRTEL MONEY", address: "0352368915 - Nom: Romario", type: "mobile", pays: "MG" },
-  { network: "T.BEP20 - USD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: BNB Smart Chain", type: "crypto" },
-  { network: "S.BEP20 - USD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: BNB Smart Chain", type: "crypto" },
-  { network: "BNB", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: BNB Smart Chain", type: "crypto" },
-  { network: "T.POLYGON - USD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Polygon", type: "crypto" },
-  { network: "T.ETH - USD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum", type: "crypto" },
-  { network: "S.POLYGON - USD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Polygon", type: "crypto" },
-  { network: "S.ETH - USD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum", type: "crypto" },
-  { network: "ETH", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum", type: "crypto" },
-  { network: "POLYGON", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Polygon", type: "crypto" },
-  { network: "ETH-PYUSD", address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum", type: "crypto" },
-  { network: "T.TRC20 - USD", address: "TQ7VRTHV22XL2roo21UDQvneXzhE28dZB6 - Reseau: Tron", type: "crypto" },
-  { network: "TRX", address: "TQ7VRTHV22XL2roo21UDQvneXzhE28dZB6 - Reseau: Tron", type: "crypto" },
-  { network: "BTC", address: "bc1q0x59ej6z66p82fh93suuz4daljcjuthlfl08x5 - Reseau: Bitcoin", type: "crypto" },
-];
-function genMemberId(numero){ let digits=String(numero||"").replace(/\D/g,"").slice(-4); let rand=String(Math.floor(1000+Math.random()*9000)); return "3834"+digits+rand; }
-function genWalletUnique(){ let chars="0123456789abcdefABCDEF"; let s="0x"; for(let i=0;i<40;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
-async function ensureWalletUnique(u){ if(!u.address||u.address===u.numero||u.address===""){ let w=genWalletUnique(); await pool.query("UPDATE users SET address=$1 WHERE id=$2",[w,u.id]); u.address=w; } return u.address; }
-function normalizeNumero(raw,pays){ if(!raw) return raw; let p=String(raw).replace(/[\s\-\.]/g,""); if(p.startsWith("+")) p=p.slice(1); let c=String(pays||"261"); if(p.startsWith(c)) p=p.slice(c.length); if(p.startsWith("0")) p=p.slice(1); if(p.length===9) return "+261"+p; return "+"+c+p; }
-function numeroVariants(numero){ let n=normalizeNumero(numero,"261"); let s=n.replace("+",""); let sc=s.startsWith("261")?s.slice(3):s; return [n,s,"0"+sc,sc]; }
-async function initDB(){
-  await pool.query("CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, nom TEXT, pays TEXT, numero TEXT UNIQUE, password TEXT, withdrawal_password TEXT, balance NUMERIC DEFAULT 0, address TEXT DEFAULT '')");
-  await pool.query("CREATE TABLE IF NOT EXISTS deposits(id SERIAL PRIMARY KEY, user_id INT, nom TEXT, numero TEXT, method TEXT, amount NUMERIC, reference TEXT, status TEXT DEFAULT 'pending', date TEXT)");
-  await pool.query("CREATE TABLE IF NOT EXISTS withdrawals(id SERIAL PRIMARY KEY, user_id INT, nom TEXT, numero TEXT, method TEXT, address TEXT, amount NUMERIC, status TEXT DEFAULT 'pending', date TEXT)");
-  await pool.query("CREATE TABLE IF NOT EXISTS tables_tbl(code TEXT PRIMARY KEY, game TEXT, type TEXT, mise NUMERIC, commission NUMERIC, fond NUMERIC, players JSONB DEFAULT '[]', creator INT, creator_nom TEXT, timer TEXT, date TEXT)");
-  await pool.query("CREATE TABLE IF NOT EXISTS games(id SERIAL PRIMARY KEY, user_id INT, game TEXT, bet NUMERIC, result TEXT, net NUMERIC, date TEXT, detail TEXT)");
-  await pool.query("CREATE TABLE IF NOT EXISTS supports(id SERIAL PRIMARY KEY, user_id INT, nom TEXT, numero TEXT, message TEXT, date TEXT)");
-  await pool.query("CREATE TABLE IF NOT EXISTS admin_notifs(id SERIAL PRIMARY KEY, type TEXT, message TEXT, date TEXT)");
-  console.log("DB OK");
+if (!DATABASE_URL) {
+  console.error("ERREUR : DATABASE_URL manquant dans Render.");
+  process.exit(1);
 }
-function notifyAdmin(type,message){ pool.query("INSERT INTO admin_notifs(type,message,date) VALUES($1,$2,$3)",[type,message,new Date().toLocaleString('fr-MG')]).catch(()=>{}); }
-function auth(req,res,next){ let h=req.headers.authorization||""; let token=h.replace("Bearer ",""); if(!token) return res.status(401).json({message:"Tsy connecte - Midira indray"}); try{ req.user=jwt.verify(token,JWT_SECRET); next(); }catch(e){ return res.status(401).json({message:"Session tapitra - Midira indray"}); } }
-function isAdmin(req,res,next){ if(req.headers["x-admin-key"]===ADMIN_KEY) return next(); return res.status(403).json({message:"Admin ihany"}); }
-async function getUser(req){ let r=await pool.query("SELECT * FROM users WHERE id=$1",[req.user.id]); return r.rows[0]; }
-async function findUserByNumero(numero){ let vars=numeroVariants(numero); let r=await pool.query("SELECT * FROM users WHERE numero = ANY($1)",[vars]); return r.rows[0]; }
-const now=()=>new Date().toLocaleString('fr-MG');
-app.get("/api/status",async(req,res)=>{ try{ await pool.query("SELECT 1"); res.json({ok:true,db:"OK"}); }catch(e){ res.status(500).json({ok:false,db:"ERROR - "+e.message}); } });
 
-// ===== PARTY - VAOVAO - FIANTSONA NAMANA - RAMI / CARD / LUDO =====
-app.post('/api/party',(req,res)=>{ let p=req.body; if(!p||!p.code) return res.status(400).json({message:"Code tsy misy"}); global.parties[p.code]=p; res.json({ok:true,party:p}); });
-app.get('/api/party/:code',(req,res)=>{ let p=global.parties[req.params.code]; if(!p) return res.status(404).json({message:"Code tsy hita"}); res.json(p); });
-app.post('/api/party/:code/join',(req,res)=>{ let p=global.parties[req.params.code]; if(!p) return res.status(404).json({message:"Code tsy hita"}); let name=req.body.name||"Ami"; if(!p.players) p.players=[]; if(!p.players.includes(name)) p.players.push(name); res.json({ok:true,party:p}); });
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  console.error("ERREUR : Configurez JWT_SECRET dans Render avec au moins 32 caractères.");
+  process.exit(1);
+}
 
-app.post('/api/register',async(req,res)=>{ try{ let {nom,pays,numero,password,confirmPassword,withdrawalPassword}=req.body; if(!nom||!numero||!password) return res.status(400).json({message:"Fenoy Nom + Numero + Mot de passe"}); if(password!==confirmPassword) return res.status(400).json({message:"Mot de passe tsy mitovy"}); numero=normalizeNumero(numero,pays||"261"); let ex=await findUserByNumero(numero); if(ex) return res.status(400).json({message:"Numero efa misy - Tsindrio HIDITRA"}); let hash=await bcrypt.hash(password,10); let whash=await bcrypt.hash(withdrawalPassword||password,10); let memberId=genMemberId(numero); let walletUnique=genWalletUnique(); await pool.query("INSERT INTO users(nom,pays,numero,password,withdrawal_password,address) VALUES($1,$2,$3,$4,$5,$6)",[nom,pays,numero,hash,whash,walletUnique]); notifyAdmin("inscription","MPILALAO VAOVAO - "+nom+" - "+numero+" - ID: "+memberId+" - Wallet Unique: "+walletUnique); res.json({message:"CREATION SUCCE - ID: "+memberId+" - Wallet Unique: "+walletUnique, memberId:memberId, wallet:walletUnique}); }catch(e){ res.status(500).json({message:"Erreur serveur: "+e.message}); } });
-app.post('/api/login',async(req,res)=>{ try{ let {numero,password}=req.body; if(!numero||!password) return res.status(400).json({message:"Fenoy Numero + Mot de passe"}); let u=await findUserByNumero(numero); if(!u) return res.status(400).json({message:"Numero tsy hita - Manaova FAMORONANA aloha"}); let ok=await bcrypt.compare(password,u.password); if(!ok) return res.status(400).json({message:"Mot de passe diso"}); await ensureWalletUnique(u); let memberId="3834"+String(u.numero||"").replace(/\D/g,"").slice(-4)+String(u.id).padStart(4,"0"); let token=jwt.sign({id:u.id,numero:u.numero},JWT_SECRET,{expiresIn:"7d"}); res.json({token,user:{id:u.id,memberId:memberId,nom:u.nom,numero:u.numero,balance:parseFloat(u.balance),address:u.address||u.numero,wallet:u.address}}); }catch(e){ res.status(500).json({message:"Erreur serveur: "+e.message}); } });
-app.get('/api/me',auth,async(req,res)=>{ try{ let u=await getUser(req); if(!u) return res.status(404).json({message:"Tsy hita"}); await ensureWalletUnique(u); let memberId="3834"+String(u.numero||"").replace(/\D/g,"").slice(-4)+String(u.id).padStart(4,"0"); res.json({user:{id:u.id,memberId:memberId,nom:u.nom,numero:u.numero,balance:parseFloat(u.balance),address:u.address||u.numero,wallet:u.address}}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/wallets',(req,res)=>res.json({wallets}));
-app.post('/api/deposit',auth,async(req,res)=>{ try{ let u=await getUser(req); let {method,amount,reference,proof}=req.body; let ref=reference||proof; if(!amount||!ref) return res.status(400).json({message:"Fenoy Vola + Preuve"}); await pool.query("INSERT INTO deposits(user_id,nom,numero,method,amount,reference,status,date) VALUES($1,$2,$3,$4,$5,$6,'pending',$7)",[u.id,u.nom,u.numero,method||"DEPOT",parseFloat(amount),ref,now()]); notifyAdmin("deposit","DEPOT - "+u.nom+" - "+(method||"")+" "+amount+"$ - Ref "+ref); res.json({message:"Demande depot voaray - Admin manamarina"}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/withdraw',auth,async(req,res)=>{ try{ let u=await getUser(req); let {amount,withdrawalPassword,method}=req.body; if(!amount||!withdrawalPassword) return res.status(400).json({message:"Fenoy Vola + Teny miafina fanalana"}); let ok=await bcrypt.compare(withdrawalPassword,u.withdrawal_password); if(!ok) return res.status(400).json({message:"Mot de passe retrait diso"}); amount=parseFloat(amount); if(parseFloat(u.balance)<amount) return res.status(400).json({message:"Solde tsy ampy"}); await ensureWalletUnique(u); let adressUSD=u.address; let methode=method||"USD - Adress compte"; await pool.query("UPDATE users SET balance=balance-$1 WHERE id=$2",[amount,u.id]); await pool.query("INSERT INTO withdrawals(user_id,nom,numero,method,address,amount,status,date) VALUES($1,$2,$3,$4,$5,$6,'pending',$7)",[u.id,u.nom,u.numero,methode,adressUSD,amount,now()]); notifyAdmin("withdraw","RETRAIT AUTOMATIQUE - "+u.nom+" - "+amount+" USD - Adress: "+adressUSD); res.json({message:"Demande retrait "+amount+" USD voaray - Halefa @ Adress-nao : "+adressUSD}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/update-address',auth,async(req,res)=>{ try{ let u=await getUser(req); let {address}=req.body; if(!address) return res.status(400).json({message:"Fenoy Adress fandraisana USD"}); await pool.query("UPDATE users SET address=$1 WHERE id=$2",[address,u.id]); res.json({message:"Adress fandraisana USD voaova - "+address}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/change-withdraw-password',auth,async(req,res)=>{ try{ let u=await getUser(req); let {newPassword}=req.body; if(!newPassword) return res.status(400).json({message:"Fenoy mot de passe vaovao"}); let h=await bcrypt.hash(newPassword,10); await pool.query("UPDATE users SET withdrawal_password=$1 WHERE id=$2",[h,u.id]); res.json({message:"Mot de passe retrait voaova"}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/create-table',auth,async(req,res)=>{ try{ let u=await getUser(req); let {game,type,mode}=req.body; let miseFinal=0,minSolde=0; if(game==="loto"){ if(type==="petit") miseFinal=0.5; else if(type==="moyen") miseFinal=2.5; else if(type==="vip") miseFinal=5; else return res.status(400).json({message:"Safidio PETIT / MOYEN / VIP @ LOTO"}); minSolde=10; } else { miseFinal=5; minSolde=5; } if(parseFloat(u.balance)<minSolde) return res.status(400).json({message:"Solde tsy ampy - Minimum creer "+game+" : "+minSolde+"$ - Solde : "+parseFloat(u.balance)+"$"}); if(parseFloat(u.balance)<miseFinal) return res.status(400).json({message:"Solde tsy ampy - Mise : "+miseFinal+"$"}); if(!["1vs1","3","4","illimite"].includes(mode)) return res.status(400).json({message:"Safidio Mode : 1 VS 1 / 3 / 4 / ILLIMITE"}); if(mode==="illimite" && game!=="loto") return res.status(400).json({message:"ILLIMITE - LOTO ihany"}); await pool.query("UPDATE users SET balance=balance-$1 WHERE id=$2",[miseFinal,u.id]); let commission=+(miseFinal*0.10).toFixed(2); let fond=+(miseFinal-commission).toFixed(2); let code=String(Math.floor(1000+Math.random()*9000)); let typeFinal= game==="loto" ? type+"-"+mode : "standard-5$-"+mode; await pool.query("INSERT INTO tables_tbl(code,game,type,mise,commission,fond,players,creator,creator_nom,timer,date) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'2min30s',$10)",[code,game,typeFinal,miseFinal,commission,fond,JSON.stringify([u.id]),u.id,u.nom,now()]); let maxP=mode==="1vs1"?2:mode==="3"?3:mode==="4"?4:99; res.json({message:"Table cree - "+game+" - "+typeFinal+" - Mise "+miseFinal+"$ - Mode "+mode+" - Max "+maxP,table:{code,game,type:typeFinal,mise:miseFinal,commission,fond,maxPlayers:maxP,mode}}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/tables',auth,async(req,res)=>{ try{ let r=await pool.query("SELECT * FROM tables_tbl ORDER BY code DESC"); let list=r.rows.map(tb=>{ let maxP=99; if(tb.type && tb.type.includes("1vs1")) maxP=2; else if(tb.type && tb.type.includes("-3")) maxP=3; else if(tb.type && tb.type.includes("-4")) maxP=4; return {code:tb.code,game:tb.game,type:tb.type,mise:parseFloat(tb.mise),commission:parseFloat(tb.commission),fond:parseFloat(tb.fond),players:(tb.players||[]).length,maxPlayers:maxP,creatorNom:tb.creator_nom,timer:tb.timer}; }); res.json({tables:list}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/join-table',auth,async(req,res)=>{ try{ let u=await getUser(req); let {code}=req.body; let r=await pool.query("SELECT * FROM tables_tbl WHERE code=$1",[String(code)]); let tb=r.rows[0]; if(!tb) return res.status(404).json({message:"Code table tsy hita"}); let maxP=99; if(tb.type && tb.type.includes("1vs1")) maxP=2; else if(tb.type && tb.type.includes("-3")) maxP=3; else if(tb.type && tb.type.includes("-4")) maxP=4; let players=tb.players||[]; if(players.length>=maxP && !players.includes(u.id)) return res.status(400).json({message:"Table feno - Max "+maxP}); if(!players.includes(u.id)) players.push(u.id); await pool.query("UPDATE tables_tbl SET players=$1 WHERE code=$2",[JSON.stringify(players),String(code)]); res.json({message:"Tafiditra @ table "+code+" - "+players.length+"/"+maxP}); }catch(e){ res.status(500).json({message:e.message}); } });
-async function saveGame(userId,game,bet,result,net,detail){ await pool.query("INSERT INTO games(user_id,game,bet,result,net,date,detail) VALUES($1,$2,$3,$4,$5,$6,$7)",[userId,game,bet,result,net,now(),detail||""]); }
-function newDeck(){ let suits=["♥︎","✦","Δ","☆"]; let ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"]; let d=[]; for(let s of suits) for(let r of ranks) d.push({suit:s,rank:r,label:r+s}); for(let i=d.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); let tmp=d[i]; d[i]=d[j]; d[j]=tmp; } return d; }
-function rankVal(r){ if(r==="A") return 1; if(r==="J") return 11; if(r==="Q") return 12; if(r==="K") return 13; return parseInt(r); }
-function checkCardTri(cards){ let byRank={}; cards.forEach(c=>{ byRank[c.rank]=byRank[c.rank]||[]; byRank[c.rank].push(c); }); for(let rank in byRank){ let suits=new Set(byRank[rank].map(c=>c.suit)); if(byRank[rank].length>=4 && suits.size===4) return true; } return false; }
-function checkRami(cards,type){ let byRank={}; cards.forEach(c=>{ byRank[c.rank]=byRank[c.rank]||[]; byRank[c.rank].push(c); }); let quadri=false; for(let rank in byRank){ let g=byRank[rank]; if(type==="bordel"){ if(g.length>=4 && new Set(g.map(c=>c.suit)).size===4) quadri=true; } else { let suits={}; g.forEach(c=>{ suits[c.suit]=suits[c.suit]||[]; suits[c.suit].push(rankVal(c.rank)); }); for(let s in suits){ let vals=[...new Set(suits[s])].sort((a,b)=>a-b); for(let i=0;i<=vals.length-4;i++){ if(vals[i+3]-vals[i]===3) quadri=true; } } } } let bySuit={}; cards.forEach(c=>{ bySuit[c.suit]=bySuit[c.suit]||[]; bySuit[c.suit].push(rankVal(c.rank)); }); let escalier=false; for(let s in bySuit){ let v=[...new Set(bySuit[s])].sort((a,b)=>a-b); for(let i=0;i<=v.length-3;i++){ if(v[i+2]-v[i]===2) escalier=true; } } let tri=false; for(let rank in byRank){ if(byRank[rank].length>=3) tri=true; } return {quadri:quadri,escalier:escalier,tri:tri,win:quadri && (escalier || tri)}; }
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(path.join(__dirname)));
 
-// ===== LOTO - VAOVAO - 1$ = 0,5$ x 2 - 5/35 =====
-app.post('/api/play-loto',auth,async(req,res)=>{ try{ let u=await getUser(req); let {numbers,ticket1,ticket2,code}=req.body; let t1 = ticket1 || numbers || []; let t2 = ticket2 || numbers || []; if(!t1.length || t1.length!==5) return res.status(400).json({message:"Choisissez 5 x2 - Safidio 5 Numero"}); if(!t2.length) t2=t1; let bet=1; if(parseFloat(u.balance)<bet) return res.status(400).json({message:"Solde tsy ampy - Mila 1$ = 4 500 Ar - 0,5$ x 2 - Manaova Depot"}); await pool.query("UPDATE users SET balance=balance-$1 WHERE id=$2",[bet,u.id]); let tirage=[]; while(tirage.length<5){ let n=Math.floor(1+Math.random()*35); if(!tirage.includes(n)) tirage.push(n); } let c1=t1.filter(n=>tirage.includes(n)).length; let c2=t2.filter(n=>tirage.includes(n)).length; let full1=t1.every(n=>tirage.includes(n)); let full2=t2.every(n=>tirage.includes(n)); let fond=bet*0.9; let gain=0,result="Perdu"; if(full1||full2){ gain=+(fond*0.70).toFixed(2); result="QUINTE"; } else if(c1>=3||c2>=3){ gain=+(fond*0.30).toFixed(2); result="TIERCE"; } let net=gain?+(gain-bet).toFixed(2):-bet; if(gain) await pool.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[gain,u.id]); await saveGame(u.id,"loto",bet,result+" - Tirage "+tirage.join("-"),net,"T1:"+t1.join("-")+" T2:"+t2.join("-")); let nb=await getUser(req); res.json({message:gain?("🏆 "+result+" - Tirage "+tirage.join("-")+" - Gain "+gain+"$"):("Perdu - Tirage "+tirage.join("-")),newBalance:parseFloat(nb.balance),tirage:tirage}); }catch(e){ res.status(500).json({message:e.message}); } });
+const pool = new Pool({
+  connectionString: DATABASE_URL,
+  ssl: DATABASE_URL.includes("render.com")
+    ? { rejectUnauthorized: false }
+    : undefined
+});
 
-// ===== CARD / RAMI / LUDO - VAOVAO - Raha Mise 0 = Gratuit - Tsy mila 5$ =====
-app.post('/api/play-card',auth,async(req,res)=>{ try{ let u=await getUser(req); let {code,mise}=req.body; let bet=parseFloat(mise||0)||0; if(bet>0 && parseFloat(u.balance)<bet) return res.status(400).json({message:"Solde tsy ampy - Mise "+bet+"$ - Solde "+parseFloat(u.balance)+"$"}); if(bet>0) await pool.query("UPDATE users SET balance=balance-$1 WHERE id=$2",[bet,u.id]); let deck=newDeck(); let hand=deck.slice(0,12); let win=checkCardTri(hand); let fond=bet>0?bet*0.9:0; let gain=win?fond:0; let net=win?+(gain-bet).toFixed(2):-bet; if(gain) await pool.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[gain,u.id]); await saveGame(u.id,"card",bet,win?"Gagne - Tri":"Perdu",net,"Karatra: "+hand.map(c=>c.label).join(" ")); let nb=await getUser(req); res.json({message:win?("🏆 GAGNE - Tri - "+hand.map(c=>c.label).join(" ")+" - Gain "+gain+"$"):("Perdu - "+hand.map(c=>c.label).join(" ")),newBalance:parseFloat(nb.balance),cards:hand}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/play-rami',auth,async(req,res)=>{ try{ let u=await getUser(req); let {type,code,mise}=req.body; let bet=parseFloat(mise||0)||0; if(bet>0 && parseFloat(u.balance)<bet) return res.status(400).json({message:"Solde tsy ampy - Mise "+bet+"$"}); if(bet>0) await pool.query("UPDATE users SET balance=balance-$1 WHERE id=$2",[bet,u.id]); let deck=newDeck(); let hand=deck.slice(0,13); let ev=checkRami(hand,type||"bordel"); let fond=bet>0?bet*0.9:0; let gain=ev.win?fond:0; let net=ev.win?+(gain-bet).toFixed(2):-bet; if(gain) await pool.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[gain,u.id]); await saveGame(u.id,"rami",bet,ev.win?"Gagne - Rami":"Perdu",net,"Karatra: "+hand.map(c=>c.label).join(" ")); let nb=await getUser(req); res.json({message:ev.win?("🏆 GAGNE RAMI - "+hand.map(c=>c.label).join(" ")+" - Gain "+gain+"$"):("Perdu - "+hand.map(c=>c.label).join(" ")),newBalance:parseFloat(nb.balance),cards:hand,eval:ev}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/play-ludo',auth,async(req,res)=>{ try{ let u=await getUser(req); let {code,mise}=req.body; let bet=parseFloat(mise||0)||0; if(bet>0 && parseFloat(u.balance)<bet) return res.status(400).json({message:"Solde tsy ampy - Mise "+bet+"$"}); if(bet>0) await pool.query("UPDATE users SET balance=balance-$1 WHERE id=$2",[bet,u.id]); let pos=[0,0,0,0], posAdv=[0,0,0,0], log=[], tour=0, win=false; while(tour<80){ tour++; let d1=1+Math.floor(Math.random()*6); let d2=1+Math.floor(Math.random()*6); let idx=pos.findIndex(p=>p<56); if(idx===-1){ win=true; break; } pos[idx]+=Math.max(d1,d2); if(pos[idx]>=56) pos[idx]=56; log.push("Tour "+tour+" - Dice "+d1+"+"+d2+" - Baolina "+(idx+1)+" -> "+pos[idx]); if(pos.filter(p=>p>=56).length>=2){ win=true; break; } let da=1+Math.floor(Math.random()*6); let idxA=posAdv.findIndex(p=>p<56); if(idxA!==-1){ posAdv[idxA]+=da; if(posAdv[idxA]>=56) posAdv[idxA]=56; } if(posAdv.filter(p=>p>=56).length>=2){ win=false; break; } } let fond=bet>0?bet*0.9:0; let gain=win?fond:0; let net=win?+(gain-bet).toFixed(2):-bet; if(gain) await pool.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[gain,u.id]); await saveGame(u.id,"ludo",bet,win?"Gagne - Ludo":"Perdu",net,log.join(" | ")); let nb=await getUser(req); res.json({message:win?("🏆 GAGNE LUDO - Baolina 2 tonga - Gain "+gain+"$"):("Perdu LUDO - Baolina: "+pos.join(",")+" - Adv: "+posAdv.join(",")),newBalance:parseFloat(nb.balance),pos:pos,log:log}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/my-history',auth,async(req,res)=>{ try{ let u=await getUser(req); let d=await pool.query("SELECT * FROM deposits WHERE user_id=$1 ORDER BY id DESC",[u.id]); let w=await pool.query("SELECT * FROM withdrawals WHERE user_id=$1 ORDER BY id DESC",[u.id]); let g=await pool.query("SELECT * FROM games WHERE user_id=$1 ORDER BY id DESC",[u.id]); res.json({deposits:d.rows,withdrawals:w.rows,games:g.rows}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/support',auth,async(req,res)=>{ try{ let u=await getUser(req); let {message}=req.body; if(!message) return res.status(400).json({message:"Soraty hafatra"}); await pool.query("INSERT INTO supports(user_id,nom,numero,message,date) VALUES($1,$2,$3,$4,$5)",[u.id,u.nom,u.numero,message,now()]); notifyAdmin("support","SUPPORT - "+u.nom+": "+message); res.json({message:"Hafatra voaray - Admin hamaly"}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/admin/members',isAdmin,async(req,res)=>{ try{ let r=await pool.query("SELECT id,nom,numero,balance,pays,address FROM users ORDER BY id DESC"); res.json({members:r.rows}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/admin/deposits',isAdmin,async(req,res)=>{ try{ let r=await pool.query("SELECT * FROM deposits ORDER BY id DESC"); res.json({deposits:r.rows}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/admin/withdrawals',isAdmin,async(req,res)=>{ try{ let r=await pool.query("SELECT * FROM withdrawals ORDER BY id DESC"); res.json({withdrawals:r.rows}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get('/api/admin/support',isAdmin,async(req,res)=>{ try{ let r=await pool.query("SELECT * FROM supports ORDER BY id DESC"); res.json({support:r.rows}); }catch(e){ res.status(500).json({message:e.message}); } });
-// ===== ADMIN STATS - VAOVAO - Ilain'ny index vaovao =====
-app.get('/api/admin/stats',isAdmin,async(req,res)=>{ try{ let u=await pool.query("SELECT COUNT(*) as c FROM users"); let d=await pool.query("SELECT * FROM deposits WHERE status='pending'"); let w=await pool.query("SELECT * FROM withdrawals WHERE status='pending'"); let all=await pool.query("SELECT * FROM deposits ORDER BY id DESC LIMIT 20"); let tx=all.rows.map(t=>({id:t.id,type:'deposit',amount:parseFloat(t.amount),numero:t.numero,proof:t.reference,status:t.status})); res.json({users:parseInt(u.rows[0].c),pendingDeposits:d.rows.length,pendingWithdraws:w.rows.length,transactions:tx}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.post('/api/admin/validate',isAdmin,async(req,res)=>{ try{ let {type,id,action,convertedUSD}=req.body; if(type==="deposit"){ let r=await pool.query("SELECT * FROM deposits WHERE id=$1",[Number(id)]); let d=r.rows[0]; if(!d) return res.status(404).json({message:"Depot tsy hita"}); if(action==="approve"){ let amt=parseFloat(convertedUSD)||parseFloat(d.amount); await pool.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[amt,d.user_id]); await pool.query("UPDATE deposits SET status='approved', amount=$1 WHERE id=$2",[amt,d.id]); } else { await pool.query("UPDATE deposits SET status='rejected' WHERE id=$1",[d.id]); } return res.json({message:"Depot "+(action==="approve"?"approved":"rejected")}); } if(type==="withdraw"){ let r=await pool.query("SELECT * FROM withdrawals WHERE id=$1",[Number(id)]); let w=r.rows[0]; if(!w) return res.status(404).json({message:"Retrait tsy hita"}); if(action==="approve"){ await pool.query("UPDATE withdrawals SET status='approved' WHERE id=$1",[w.id]); } else { await pool.query("UPDATE withdrawals SET status='rejected' WHERE id=$1",[w.id]); await pool.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[parseFloat(w.amount),w.user_id]); } return res.json({message:"Retrait "+(action==="approve"?"approved":"rejected")}); } return res.status(400).json({message:"Type diso"}); }catch(e){ res.status(500).json({message:e.message}); } });
-app.get("/",(req,res)=>res.sendFile(path.join(__dirname,"index.html")));
-const PORT=process.env.PORT||3000;
-initDB().then(()=>{ http.listen(PORT,()=>console.log("MADA MLALAO - COMPLET - http://localhost:"+PORT)); }).catch(e=>{ console.error("DB ERROR",e); http.listen(PORT,()=>console.log("Serveur mandeha fa DB diso - Jereo DATABASE_URL")); });
+const now = () => new Date().toISOString();
+
+// --------------------------------------------------
+// WALLETS DE DEPOT
+// --------------------------------------------------
+
+const wallets = [
+  {
+    id: "yas",
+    network: "YAS MONEY",
+    address: "0340262175 - Nom: Paul",
+    type: "mobile",
+    currency: "MGA"
+  },
+  {
+    id: "orange",
+    network: "ORANGE MONEY",
+    address: "0373569233 - Nom: Romario",
+    type: "mobile",
+    currency: "MGA"
+  },
+  {
+    id: "airtel",
+    network: "AIRTEL MONEY",
+    address: "0352368915 - Nom: Romario",
+    type: "mobile",
+    currency: "MGA"
+  },
+  {
+    id: "tbep20",
+    network: "T.BEP20 - USD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: BNB Smart Chain",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "sbep20",
+    network: "S.BEP20 - USD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: BNB Smart Chain",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "bnb",
+    network: "BNB",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: BNB Smart Chain",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "tpolygon",
+    network: "T.POLYGON - USD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Polygon",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "teth",
+    network: "T.ETH - USD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "spolygon",
+    network: "S.POLYGON - USD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Polygon",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "seth",
+    network: "S.ETH - USD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "eth",
+    network: "ETH",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "polygon",
+    network: "POLYGON",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Polygon",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "ethpyusd",
+    network: "ETH-PYUSD",
+    address: "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA - Reseau: Ethereum",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "ttrc20",
+    network: "T.TRC20 - USD",
+    address: "TQ7VRTHV22XL2roo21UDQvneXzhE28dZB6 - Reseau: Tron",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "trx",
+    network: "TRX",
+    address: "TQ7VRTHV22XL2roo21UDQvneXzhE28dZB6 - Reseau: Tron",
+    type: "crypto",
+    currency: "USD"
+  },
+  {
+    id: "btc",
+    network: "BTC",
+    address: "bc1q0x59ej6z66p82fh93suuz4daljcjuthlfl08x5 - Reseau: Bitcoin",
+    type: "crypto",
+    currency: "USD"
+  }
+];
+
+// --------------------------------------------------
+// OUTILS
+// --------------------------------------------------
+
+function normalizeNumero(raw) {
+  let numero = String(raw || "").trim();
+  numero = numero.replace(/[^\d+]/g, "");
+
+  if (!numero.startsWith("+")) {
+    numero = "+" + numero.replace(/\D/g, "");
+  }
+
+  return numero;
+}
+
+function numeroVariants(raw) {
+  const numero = normalizeNumero(raw);
+  const digits = numero.replace(/\D/g, "");
+  const variants = [numero, digits];
+
+  if (digits.startsWith("261")) {
+    const local = digits.slice(3);
+    variants.push("0" + local);
+    variants.push(local);
+  }
+
+  if (digits.startsWith("0")) {
+    variants.push("+261" + digits.slice(1));
+    variants.push("261" + digits.slice(1));
+  }
+
+  return [...new Set(variants)];
+}
+
+async function findUserByNumero(numero) {
+  const result = await pool.query(
+    "SELECT * FROM users WHERE numero = ANY($1) LIMIT 1",
+    [numeroVariants(numero)]
+  );
+
+  return result.rows[0] || null;
+}
+
+async function getUser(req) {
+  const result = await pool.query(
+    "SELECT * FROM users WHERE id = $1",
+    [req.user.id]
+  );
+
+  return result.rows[0] || null;
+}
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    username: user.username || "",
+    nom: user.nom,
+    pays: user.pays,
+    numero: user.numero,
+    balance: Number(user.balance || 0)
+  };
+}
+
+function auth(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ")
+    ? header.slice(7)
+    : "";
+
+  if (!token) {
+    return res.status(401).json({
+      message: "Tsy mbola niditra ianao. Midira indray."
+    });
+  }
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: "Session tapitra. Midira indray."
+    });
+  }
+}
+
+function isAdmin(req, res, next) {
+  if (!ADMIN_KEY) {
+    return res.status(503).json({
+      message: "ADMIN_KEY tsy mbola voafaritra ao amin'ny Render."
+    });
+  }
+
+  if (req.headers["x-admin-key"] !== ADMIN_KEY) {
+    return res.status(403).json({
+      message: "Tsy nahazo alalana."
+    });
+  }
+
+  next();
+}
+
+// --------------------------------------------------
+// POSTGRESQL - INITIALISATION SANS SUPPRIMER LES DONNEES
+// --------------------------------------------------
+
+async function initDB() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      nom TEXT NOT NULL,
+      pays TEXT,
+      numero TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL,
+      withdrawal_password TEXT,
+      balance NUMERIC(18,2) DEFAULT 0,
+      address TEXT DEFAULT '',
+      username TEXT,
+      age_confirmed BOOLEAN DEFAULT FALSE,
+      terms_accepted BOOLEAN DEFAULT FALSE,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS username TEXT
+  `);
+
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS age_confirmed BOOLEAN DEFAULT FALSE
+  `);
+
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN DEFAULT FALSE
+  `);
+
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()
+  `);
+
+  await pool.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique
+    ON users(username)
+    WHERE username IS NOT NULL
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS deposits (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id),
+      nom TEXT,
+      numero TEXT,
+      method TEXT,
+      amount NUMERIC(18,2),
+      reference TEXT,
+      status TEXT DEFAULT 'pending',
+      date TEXT,
+      wallet_id TEXT,
+      currency TEXT DEFAULT 'USD',
+      proof TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    ALTER TABLE deposits
+    ADD COLUMN IF NOT EXISTS wallet_id TEXT
+  `);
+
+  await pool.query(`
+    ALTER TABLE deposits
+    ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD'
+  `);
+
+  await pool.query(`
+    ALTER TABLE deposits
+    ADD COLUMN IF NOT EXISTS proof TEXT
+  `);
+
+  await pool.query(`
+    ALTER TABLE deposits
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS supports (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id),
+      nom TEXT,
+      numero TEXT,
+      message TEXT,
+      date TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS lucky_tickets (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id),
+      numbers JSONB NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS deposits_user_id_idx
+    ON deposits(user_id)
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS supports_user_id_idx
+    ON supports(user_id)
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS lucky_tickets_user_id_idx
+    ON lucky_tickets(user_id)
+  `);
+
+  console.log("MADA MLALAO : PostgreSQL prêt.");
+}
+
+// --------------------------------------------------
+// STATUS
+// --------------------------------------------------
+
+app.get("/api/status", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+
+    res.json({
+      ok: true,
+      database: "connected",
+      platform: "MADA MLALAO"
+    });
+  } catch (error) {
+    res.status(500).json({
+      ok: false,
+      database: "error"
+    });
+  }
+});
+
+// --------------------------------------------------
+// INSCRIPTION
+// --------------------------------------------------
+
+app.post("/api/register", async (req, res) => {
+  try {
+    let {
+      username,
+      nom,
+      pays,
+      numero,
+      password,
+      confirmPassword,
+      ageConfirmed,
+      termsAccepted
+    } = req.body;
+
+    username = String(username || "").trim();
+    nom = String(nom || "").trim();
+    pays = String(pays || "").trim();
+    numero = normalizeNumero(numero);
+
+    if (!username || !nom || !numero || !password) {
+      return res.status(400).json({
+        message: "Fenoy ny saha rehetra."
+      });
+    }
+
+    if (username.length < 3 || username.length > 30) {
+      return res.status(400).json({
+        message: "Anaran'ny mpampiasa: 3 ka hatramin'ny 30 caractères."
+      });
+    }
+
+    if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
+      return res.status(400).json({
+        message: "Username: litera, isa, _, . na - ihany."
+      });
+    }
+
+    if (nom.length > 100 || numero.length < 8 || numero.length > 20) {
+      return res.status(400).json({
+        message: "Anarana na laharana tsy mety."
+      });
+    }
+
+    if (String(password).length < 8) {
+      return res.status(400).json({
+        message: "Ny mot de passe dia tokony ho 8 caractères farafahakeliny."
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({
+        message: "Tsy mitovy ny mot de passe."
+      });
+    }
+
+    if (ageConfirmed !== true || termsAccepted !== true) {
+      return res.status(400).json({
+        message: "Tsy maintsy manamarina ny taona sy manaiky ny fepetra ianao."
+      });
+    }
+
+    const existingPhone = await findUserByNumero(numero);
+
+    if (existingPhone) {
+      return res.status(409).json({
+        message: "Efa misy kaonty mampiasa io laharana io."
+      });
+    }
+
+    const existingUsername = await pool.query(
+      "SELECT id FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1",
+      [username]
+    );
+
+    if (existingUsername.rows.length) {
+      return res.status(409).json({
+        message: "Efa misy mampiasa io username io."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const result = await pool.query(
+      `INSERT INTO users
+       (username, nom, pays, numero, password, age_confirmed, terms_accepted)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       RETURNING id, username, nom, pays, numero, balance`,
+      [
+        username,
+        nom,
+        pays,
+        numero,
+        passwordHash,
+        true,
+        true
+      ]
+    );
+
+    res.status(201).json({
+      message: "Kaonty voaforona soa aman-tsara. Afaka miditra ianao.",
+      user: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("REGISTER ERROR:", error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "Efa misy io laharana na username io."
+      });
+    }
+
+    res.status(500).json({
+      message: "Tsy nahomby ny famoronana kaonty."
+    });
+  }
+});
+
+// --------------------------------------------------
+// CONNEXION
+// --------------------------------------------------
+
+app.post("/api/login", async (req, res) => {
+  try {
+    const { numero, password } = req.body;
+
+    if (!numero || !password) {
+      return res.status(400).json({
+        message: "Fenoy ny numéro sy mot de passe."
+      });
+    }
+
+    const user = await findUserByNumero(numero);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Tsy hita ny kaonty. Hamarino ny laharana."
+      });
+    }
+
+    const valid = await bcrypt.compare(password, user.password);
+
+    if (!valid) {
+      return res.status(401).json({
+        message: "Mot de passe diso."
+      });
+    }
+
+    const token = jwt.sign(
+      { id: user.id },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      token,
+      user: publicUser(user)
+    });
+
+  } catch (error) {
+    console.error("LOGIN ERROR:", error);
+
+    res.status(500).json({
+      message: "Erreur serveur lors de la connexion."
+    });
+  }
+});
+
+// --------------------------------------------------
+// INFORMATIONS DU COMPTE CONNECTE
+// --------------------------------------------------
+
+app.get("/api/me", auth, async (req, res) => {
+  try {
+    const user = await getUser(req);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Kaonty tsy hita."
+      });
+    }
+
+    res.json({
+      user: publicUser(user)
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Tsy afaka maka ny mombamomba ny kaonty."
+    });
+  }
+});
+
+// --------------------------------------------------
+// LISTE DES WALLETS
+// --------------------------------------------------
+
+app.get("/api/wallets", (req, res) => {
+  res.json({ wallets });
+});
+
+// --------------------------------------------------
+// DEPOT
+// --------------------------------------------------
+
+app.post("/api/deposit", auth, async (req, res) => {
+  try {
+    const user = await getUser(req);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Kaonty tsy hita."
+      });
+    }
+
+    const { walletId, amount, reference, proof } = req.body;
+
+    const wallet = wallets.find(w => w.id === String(walletId || ""));
+
+    if (!wallet) {
+      return res.status(400).json({
+        message: "Safidio aloha ny fomba fandoavana."
+      });
+    }
+
+    const value = Number(amount);
+
+    if (!Number.isFinite(value) || value <= 0) {
+      return res.status(400).json({
+        message: "Ampidiro ny vola marina."
+      });
+    }
+
+    if (wallet.currency === "MGA" && value < 4500) {
+      return res.status(400).json({
+        message: "Madagasikara: 4 500 Ar farafahakeliny."
+      });
+    }
+
+    if (wallet.currency === "USD" && value < 0.01) {
+      return res.status(400).json({
+        message: "Montant minimum: 0.01 USD."
+      });
+    }
+
+    const ref = String(reference || "").trim();
+    const proofText = String(proof || "").trim();
+
+    if (!ref && !proofText) {
+      return res.status(400).json({
+        message: "Ampidiro ny référence na porofon'ny fandoavana."
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO deposits
+       (user_id, nom, numero, method, amount, reference, status,
+        date, wallet_id, currency, proof)
+       VALUES ($1,$2,$3,$4,$5,$6,'pending',$7,$8,$9,$10)
+       RETURNING id`,
+      [
+        user.id,
+        user.nom,
+        user.numero,
+        wallet.network,
+        value,
+        ref,
+        now(),
+        wallet.id,
+        wallet.currency,
+        proofText
+      ]
+    );
+
+    res.status(201).json({
+      message: "Demande dépôt voaray. Miandry fanamarinana admin.",
+      depositId: result.rows[0].id
+    });
+
+  } catch (error) {
+    console.error("DEPOSIT ERROR:", error);
+
+    res.status(500).json({
+      message: "Tsy nahomby ny fangatahana dépôt."
+    });
+  }
+});
+
+// --------------------------------------------------
+// HISTORIQUE DES DEPOTS
+// --------------------------------------------------
+
+app.get("/api/history", auth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, method, amount, reference, status,
+              currency, date, created_at
+       FROM deposits
+       WHERE user_id = $1
+       ORDER BY id DESC`,
+      [req.user.id]
+    );
+
+    res.json({
+      deposits: result.rows.map(row => ({
+        ...row,
+        amount: Number(row.amount || 0)
+      }))
+    });
+
+  } catch (error) {
+    console.error("HISTORY ERROR:", error);
+
+    res.status(500).json({
+      message: "Tsy afaka maka ny historique."
+    });
+  }
+});
+
+// --------------------------------------------------
+// SUPPORT
+// --------------------------------------------------
+
+app.post("/api/support", auth, async (req, res) => {
+  try {
+    const user = await getUser(req);
+    const message = String(req.body.message || "").trim();
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Kaonty tsy hita."
+      });
+    }
+
+    if (!message) {
+      return res.status(400).json({
+        message: "Soraty aloha ny hafatra."
+      });
+    }
+
+    if (message.length > 5000) {
+      return res.status(400).json({
+        message: "Lava loatra ny hafatra."
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO supports
+       (user_id, nom, numero, message, date)
+       VALUES ($1,$2,$3,$4,$5)`,
+      [
+        user.id,
+        user.nom,
+        user.numero,
+        message,
+        now()
+      ]
+    );
+
+    res.json({
+      message: "Hafatra voaray. Afaka jerena amin'ny admin."
+    });
+
+  } catch (error) {
+    console.error("SUPPORT ERROR:", error);
+
+    res.status(500).json({
+      message: "Tsy afaka mandefa hafatra amin'izao fotoana izao."
+    });
+  }
+});
+
+// --------------------------------------------------
+// FANOVANA MOT DE PASSE
+// --------------------------------------------------
+
+app.post("/api/change-password", auth, async (req, res) => {
+  try {
+    const user = await getUser(req);
+    const { oldPassword, newPassword } = req.body;
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Kaonty tsy hita."
+      });
+    }
+
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({
+        message: "Fenoy ny mot de passe taloha sy vaovao."
+      });
+    }
+
+    if (String(newPassword).length < 8) {
+      return res.status(400).json({
+        message: "Mot de passe vaovao: 8 caractères farafahakeliny."
+      });
+    }
+
+    const valid = await bcrypt.compare(oldPassword, user.password);
+
+    if (!valid) {
+      return res.status(400).json({
+        message: "Mot de passe taloha diso."
+      });
+    }
+
+    const hash = await bcrypt.hash(newPassword, 12);
+
+    await pool.query(
+      "UPDATE users SET password = $1 WHERE id = $2",
+      [hash, user.id]
+    );
+
+    res.json({
+      message: "Mot de passe voaova soa aman-tsara."
+    });
+
+  } catch (error) {
+    console.error("CHANGE PASSWORD ERROR:", error);
+
+    res.status(500).json({
+      message: "Tsy nahomby ny fanovana mot de passe."
+    });
+  }
+});
+
+// --------------------------------------------------
+// LUCKY - MITAHIRY TICKET
+// --------------------------------------------------
+
+app.post("/api/lucky/demo-ticket", auth, async (req, res) => {
+  try {
+    const numbers = req.body.numbers;
+
+    if (!Array.isArray(numbers) || numbers.length !== 5) {
+      return res.status(400).json({
+        message: "Misafidiana isa 5."
+      });
+    }
+
+    const cleanNumbers = numbers.map(Number);
+
+    if (
+      cleanNumbers.some(n =>
+        !Number.isInteger(n) || n < 1 || n > 90
+      )
+    ) {
+      return res.status(400).json({
+        message: "Isa tsy mety. Isa 1 hatramin'ny 90 ihany."
+      });
+    }
+
+    if (new Set(cleanNumbers).size !== 5) {
+      return res.status(400).json({
+        message: "Tsy tokony hisy isa miverina."
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO lucky_tickets (user_id, numbers)
+       VALUES ($1,$2)
+       RETURNING id, numbers, created_at`,
+      [
+        req.user.id,
+        JSON.stringify(cleanNumbers)
+      ]
+    );
+
+    res.status(201).json({
+      message: "Ticket voatahiry soa aman-tsara.",
+      ticket: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("LUCKY TICKET ERROR:", error);
+
+    res.status(500).json({
+      message: "Tsy nahomby ny fitahirizana ticket."
+    });
+  }
+});
+
+app.get("/api/lucky/demo-tickets", auth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, numbers, created_at
+       FROM lucky_tickets
+       WHERE user_id = $1
+       ORDER BY id DESC`,
+      [req.user.id]
+    );
+
+    res.json({
+      tickets: result.rows
+    });
+
+  } catch (error) {
+    console.error("LUCKY HISTORY ERROR:", error);
+
+    res.status(500).json({
+      message: "Tsy afaka maka ny lisitry ny ticket."
+    });
+  }
+});
+
+// --------------------------------------------------
+// ADMIN - LISITRY NY MPILALAO
+// --------------------------------------------------
+
+app.get("/api/admin/members", isAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, username, nom, pays, numero,
+              balance, created_at
+       FROM users
+       ORDER BY id DESC`
+    );
+
+    res.json({
+      members: result.rows
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Tsy afaka maka ny lisitry ny mpikambana."
+    });
+  }
+});
+
+// --------------------------------------------------
+// ADMIN - DEPOTS
+// --------------------------------------------------
+
+app.get("/api/admin/deposits", isAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM deposits ORDER BY id DESC"
+    );
+
+    res.json({
+      deposits: result.rows
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Tsy afaka maka ny dépôts."
+    });
+  }
+});
+
+// --------------------------------------------------
+// ADMIN - SUPPORT
+// --------------------------------------------------
+
+app.get("/api/admin/support", isAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM supports ORDER BY id DESC"
+    );
+
+    res.json({
+      support: result.rows
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Tsy afaka maka ny hafatra support."
+    });
+  }
+});
+
+// --------------------------------------------------
+// ADMIN - STATS
+// --------------------------------------------------
+
+app.get("/api/admin/stats", isAdmin, async (req, res) => {
+  try {
+    const users = await pool.query(
+      "SELECT COUNT(*) AS total FROM users"
+    );
+
+    const pending = await pool.query(
+      "SELECT COUNT(*) AS total FROM deposits WHERE status = 'pending'"
+    );
+
+    const deposits = await pool.query(
+      "SELECT * FROM deposits ORDER BY id DESC LIMIT 20"
+    );
+
+    res.json({
+      users: Number(users.rows[0].total),
+      pendingDeposits: Number(pending.rows[0].total),
+      transactions: deposits.rows.map(d => ({
+        id: d.id,
+        type: "deposit",
+        amount: Number(d.amount || 0),
+        currency: d.currency,
+        numero: d.numero,
+        proof: d.reference,
+        status: d.status
+      }))
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Tsy afaka maka ny statistiques."
+    });
+  }
+});
+
+// --------------------------------------------------
+// ADMIN - VALIDATION DEPOT
+// convertedUSD : montant USD approuve par admin
+// --------------------------------------------------
+
+app.post("/api/admin/validate", isAdmin, async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { type, id, action, convertedUSD } = req.body;
+
+    if (type !== "deposit") {
+      return res.status(400).json({
+        message: "Type tsy tohanana."
+      });
+    }
+
+    if (!Number.isInteger(Number(id))) {
+      return res.status(400).json({
+        message: "ID tsy mety."
+      });
+    }
+
+    if (!["approve", "reject"].includes(action)) {
+      return res.status(400).json({
+        message: "Action tsy mety."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      "SELECT * FROM deposits WHERE id = $1 FOR UPDATE",
+      [Number(id)]
+    );
+
+    const deposit = result.rows[0];
+
+    if (!deposit) {
+      await client.query("ROLLBACK");
+
+      return res.status(404).json({
+        message: "Dépôt tsy hita."
+      });
+    }
+
+    if (deposit.status !== "pending") {
+      await client.query("ROLLBACK");
+
+      return res.status(409).json({
+        message: "Efa voakarakara io dépôt io."
+      });
+    }
+
+    if (action === "approve") {
+      const amountUSD = Number(convertedUSD);
+
+      if (!Number.isFinite(amountUSD) || amountUSD <= 0) {
+        await client.query("ROLLBACK");
+
+        return res.status(400).json({
+          message: "Ampidiro ny vola USD marina hankatoavina."
+        });
+      }
+
+      await client.query(
+        "UPDATE users SET balance = balance + $1 WHERE id = $2",
+        [amountUSD, deposit.user_id]
+      );
+
+      await client.query(
+        `UPDATE deposits
+         SET status = 'approved', amount = $1, currency = 'USD'
+         WHERE id = $2`,
+        [amountUSD, deposit.id]
+      );
+    } else {
+      await client.query(
+        "UPDATE deposits SET status = 'rejected' WHERE id = $1",
+        [deposit.id]
+      );
+    }
+
+    await client.query("COMMIT");
+
+    res.json({
+      message: action === "approve"
+        ? "Dépôt approuvé. Solde mis à jour."
+        : "Dépôt refusé."
+    });
+
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+
+    console.error("ADMIN VALIDATION ERROR:", error);
+
+    res.status(500).json({
+      message: "Erreur lors de la validation."
+    });
+
+  } finally {
+    client.release();
+  }
+});
+
+// --------------------------------------------------
+// PAGE PRINCIPALE
+// --------------------------------------------------
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// --------------------------------------------------
+// ERREURS
+// --------------------------------------------------
+
+app.use((req, res) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({
+      message: "Route API tsy hita."
+    });
+  }
+
+  res.status(404).send("Page introuvable.");
+});
+
+// --------------------------------------------------
+// DEMARRAGE
+// --------------------------------------------------
+
+async function startServer() {
+  try {
+    await initDB();
+
+    app.listen(PORT, () => {
+      console.log("MADA MLALAO démarré sur le port " + PORT);
+      console.log("PostgreSQL connecté.");
+    });
+
+  } catch (error) {
+    console.error("ERREUR INITIALISATION POSTGRESQL:", error);
+    process.exit(1);
+  }
+}
+
+startServer();
