@@ -187,7 +187,6 @@ async function initDB() {
       commission_address TEXT DEFAULT '0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA'
     );
     ALTER TABLE platform_wallet ADD COLUMN IF NOT EXISTS commission_address TEXT DEFAULT '0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA';
-    INSERT INTO platform_wallet(id, commission_address) VALUES(1, $1) ON CONFLICT(id) DO NOTHING;
 
     CREATE INDEX IF NOT EXISTS deposits_user_id_idx ON deposits(user_id);
     CREATE INDEX IF NOT EXISTS supports_user_id_idx ON supports(user_id);
@@ -195,7 +194,13 @@ async function initDB() {
     CREATE INDEX IF NOT EXISTS lucky_tickets_round_id_idx ON lucky_tickets(round_id);
     CREATE INDEX IF NOT EXISTS game_rounds_table_idx ON game_rounds(table_type, id DESC);
     CREATE INDEX IF NOT EXISTS withdrawals_user_id_idx ON withdrawals(user_id);
-  `, [OWNER_COMMISSION_ADDRESS]);
+  `);
+
+  await pool.query(
+    "INSERT INTO platform_wallet(id, commission_address) VALUES(1, $1) ON CONFLICT(id) DO NOTHING",
+    [OWNER_COMMISSION_ADDRESS]
+  );
+
   console.log("MADA MLALAO : PostgreSQL prêt.");
 }
 
