@@ -32,6 +32,17 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
 .ok{color:#8ff0bd}.bad{color:#ff9ba9}label{font-size:13px;color:var(--muted)}
 .ro{padding:12px;margin:6px 0 12px;border:1px dashed #8c597d;border-radius:9px;background:#170f1b;font-size:13px;word-break:break-all;color:#ffd2e4}
 .prev-img{max-width:180px;max-height:180px;border-radius:8px;border:1px solid #68445f;margin:6px 0 12px;display:block}
+.pools{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.pool-box{flex:1;min-width:135px;background:#170f1b;border:1px solid #68445f;border-radius:9px;padding:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.tag-g{background:#1b7a4b;padding:3px 8px;border-radius:6px;font-weight:bold;font-size:11px}
+.tag-o{background:#d97706;padding:3px 8px;border-radius:6px;font-weight:bold;font-size:11px}
+.draw-bar{display:flex;align-items:center;gap:10px;background:#170f1b;border:1px solid #50334a;border-radius:12px;padding:10px;margin:8px 0;flex-wrap:wrap}
+.ball-big{min-width:50px;height:50px;border-radius:50%;background:#e67e22;border:3px solid #ffd08a;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;color:#fff}
+.ball-list{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+.ball{width:32px;height:32px;border-radius:50%;background:#39243a;border:2px solid #8c597d;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:#fff}
+.ball.drawn{background:#d97706;border-color:#ffd08a}
+.ball.hit{background:#1b7a4b;border-color:#8ff0bd;box-shadow:0 0 8px #8ff0bd88}
+.wait-box{text-align:center;padding:24px 12px;color:#c9b8c5;background:#170f1b;border-radius:12px;margin:12px 0;border:1px solid #50334a}
 @media(min-width:650px){.numbers{grid-template-columns:repeat(10,1fr)}}
 </style>
 </head>
@@ -43,7 +54,6 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
     <select id="langTop"><option value="mg">Malagasy</option><option value="fr">Français</option><option value="en">English</option></select>
   </div>
 </header>
-
 <main>
 <div id="message" class="msg hidden"></div>
 
@@ -86,18 +96,32 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
         <h2 id="playTitle" style="margin:0">LUCKY</h2>
         <button id="backTablesBtn" class="secondary" style="flex:0 0 auto" data-i18n="btnBack">← Tables</button>
       </div>
-      <p class="muted" data-i18n="gameRule">Misafidiana isa 5 samihafa (1–30). Ticket 2 farafahakeliny ary 5 farafahabetsany.</p>
-      <div class="row"><div><label data-i18n="lblPicked">Isa voafidy</label><div id="selectionCount" class="balance">0 / 5</div></div></div>
-      <div id="numberGrid" class="numbers"></div>
-      <button id="addTicketBtn" data-i18n="btnAddTicket">+ ADD TICKET</button>
-      <div id="draftTickets"></div>
-      <div class="row">
-        <button id="clearDraftBtn" class="secondary" data-i18n="btnClear">Fafao ny safidy</button>
-        <button id="enterGameBtn" disabled data-i18n="btnPlay">ACCEPTER ET JOUER</button>
+      <div class="pools">
+        <div class="pool-box"><span class="tag-g">TIERCE</span><b id="poolTirce">$0.00</b></div>
+        <div class="pool-box"><span class="tag-o">QUINTE</span><b id="poolQuinte">$0.00</b></div>
       </div>
-      <div id="roundInfo" class="msg">...</div>
-      <button id="refreshGameBtn" class="secondary" data-i18n="btnRefreshDraw">Havaozy ny tirage</button>
-      <p class="muted" data-i18n="serverRule">Ny serveur no mitantana ny lalao 1m30 + tirage 1–30. Tsy azo averina ny ticket efa tapaka.</p>
+      <div class="draw-bar">
+        <div id="lastBall" class="ball-big">?</div>
+        <div id="drawnBalls" class="ball-list"></div>
+      </div>
+      <div id="drawMeta" class="muted" style="text-align:center;margin-bottom:10px">Tirés: 0/30 | Restants: 30</div>
+      <div id="roundWinner" class="msg ok hidden"></div>
+      <div id="myTicketsArea"></div>
+      <div id="waitBox" class="wait-box hidden">
+        <div style="font-size:28px;margin-bottom:8px">⏳</div>
+        <div data-i18n="waitDraw">Mandeha ny tirage. Miandrasa mandra-pahatapitry ny fihodinana.</div>
+      </div>
+      <div id="betBox">
+        <p class="muted" data-i18n="gameRule">Misafidiana isa 5 samihafa (1–30). Ticket 2 farafahakeliny ary 5 farafahabetsany.</p>
+        <div class="row"><div><label data-i18n="lblPicked">Isa voafidy</label><div id="selectionCount" class="balance">0 / 5</div></div></div>
+        <div id="numberGrid" class="numbers"></div>
+        <button id="addTicketBtn" data-i18n="btnAddTicket">+ ADD TICKET</button>
+        <div id="draftTickets"></div>
+        <div class="row">
+          <button id="clearDraftBtn" class="secondary" data-i18n="btnClear">Fafao</button>
+          <button id="enterGameBtn" disabled data-i18n="btnPlay">ACCEPTER ET JOUER</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -107,11 +131,10 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
         <div>
           <div class="muted" data-i18n="lblAccount">Kaonty</div>
           <strong id="memberName">—</strong>
-          <div class="muted" style="margin-top:6px"><span data-i18n="lblMyWallet">Adresse Portefeuille USD:</span> <b id="memberWallet" style="color:#ffd2e4">—</b></div>
+          <div class="muted" style="margin-top:6px"><span data-i18n="lblMyWallet">ID Kaonty:</span> <b id="memberWallet" style="color:#ffd2e4">—</b></div>
         </div>
         <div><div class="muted" data-i18n="lblBalance">Solde USD</div><div class="balance" id="balance">$0.00</div></div>
       </div>
-      <button class="secondary" id="refreshBtn" data-i18n="btnRefresh">Havaozy</button>
     </div>
 
     <nav id="accNav">
@@ -137,23 +160,25 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
 
     <section id="acc-withdraw" class="panel hidden">
       <h2 data-i18n="navWithdraw">Retrait</h2>
-      <label data-i18n="lblWdAmt">1. Montant (Minimum $2)</label>
-      <input id="withdrawAmount" type="number" min="2" step="0.01" placeholder="2.00">
-      <label data-i18n="lblPrincipal">2. Ity ny adresse principal ahafahana mandray ny retrait izay ho validena:</label>
-      <div class="ro">0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA</div>
-      <button id="validateWdBtn" data-i18n="btnValidateWd">Valider le retrait</button>
-
-      <div id="wdStep2" class="hidden" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
-        <label data-i18n="lblWdMethod">3. Fomba handraisana</label>
-        <select id="withdrawMethod"><option>YAS MONEY</option><option>ORANGE MONEY</option><option>AIRTEL MONEY</option><option>USDT BEP20</option><option>USDT TRC20</option><option>Autre</option></select>
-        <label data-i18n="lblWdDest">4. Numéro na adresse handraisana</label>
-        <input id="withdrawDestination">
-        <div class="msg" data-i18n="noteWd">Frais: 5%. Ora: 08:30–18:00 (Madagascar), 1 isaky ny 24 ora.</div>
-        <button id="withdrawBtn" data-i18n="btnAcceptWd">Accepter le retrait (soumis à 1 à 4 minutes)</button>
+      <div id="wdNoFunds" class="msg bad hidden" data-i18n="noFunds">Tsy ampy ny solde-nao hanaovana retrait (Minimum $2.00 ilaina).</div>
+      <div id="wdForm">
+        <label data-i18n="lblWdAmt">1. Montant (Minimum $2)</label>
+        <input id="withdrawAmount" type="number" min="2" step="0.01" placeholder="2.00">
+        <label data-i18n="lblPrincipal">2. Ity ny adresse principal ahafahana mandray ny retrait izay ho validena:</label>
+        <div class="ro">0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA</div>
+        <button id="validateWdBtn" data-i18n="btnValidateWd">Valider le retrait</button>
+        <div id="wdStep2" class="hidden" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+          <label data-i18n="lblWdMethod">3. Fomba handraisana</label>
+          <select id="withdrawMethod"><option>YAS MONEY</option><option>ORANGE MONEY</option><option>AIRTEL MONEY</option><option>USDT BEP20</option><option>USDT TRC20</option><option>Autre</option></select>
+          <label data-i18n="lblWdDest">4. Numéro na adresse handraisana</label>
+          <input id="withdrawDestination">
+          <div class="msg" data-i18n="noteWd">Frais: 5%. Ora: 08:30–18:00 (Madagascar), 1 isaky ny 24 ora.</div>
+          <button id="withdrawBtn" data-i18n="btnAcceptWd">Accepter le retrait (soumis à 1 à 4 minutes)</button>
+        </div>
       </div>
     </section>
 
-    <section id="acc-history" class="panel hidden"><h2 data-i18n="navHistory">Historique</h2><button id="historyBtn" class="secondary" data-i18n="btnRefresh">Havaozy</button><div id="historyList"></div></section>
+    <section id="acc-history" class="panel hidden"><h2 data-i18n="navHistory">Historique</h2><div id="historyList"></div></section>
     <section id="acc-support" class="panel hidden"><h2 data-i18n="navSupport">Support</h2><textarea id="supportMessage" rows="4"></textarea><button id="supportBtn" data-i18n="btnSend">ALEFA</button></section>
     <section id="acc-password" class="panel hidden"><h2 data-i18n="titlePass">Fanovana mot de passe</h2><label data-i18n="lblOldPass">Ancien mot de passe</label><input id="oldPassword" type="password"><label data-i18n="lblNewPass">Mot de passe vaovao</label><input id="newPassword" type="password"><button id="passwordBtn" data-i18n="btnChangePass">OVAY</button></section>
 
@@ -172,9 +197,9 @@ let token=localStorage.getItem("mada_token")||"",lang=localStorage.getItem("mada
 let me=null,wallets=[],draft=[],selected=[],lastFin=null,roundOpen=false,activeTable=null,tablesCache=[],depositImg="";
 
 const T={
-mg:{authTitle:"Midira / Mamorona kaonty",tabLogin:"Connexion",tabRegister:"Inscription",lblPhone:"Numéro mobile",lblPass:"Mot de passe",btnLogin:"MIDIRA",lblFullName:"Anarana feno",lblCountry:"Firenena",lblPhoneCode:"Numéro mobile (+261...)",lblPassMin:"Mot de passe (8 litera min)",lblConfirm:"Hamarino ny mot de passe",chkAge:"Manamarina aho fa 18 taona na mihoatra.",chkTerms:"Manaiky ny fepetra sy fitsipika.",btnRegister:"MAMORONA KAONTY",navAccount:"Mon Compte",chooseTable:"Safidio ny Table LUCKY",lobbyNote:"Tsindrio ny JOUER amin'ny table tianao hilalaovana.",btnBack:"← Tables",gameRule:"Misafidiana isa 5 samihafa (1–30). Ticket 2 farafahakeliny ary 5 farafahabetsany.",lblPicked:"Isa voafidy",btnAddTicket:"+ ADD TICKET",btnClear:"Fafao",btnPlay:"ACCEPTER ET JOUER",btnRefreshDraw:"Havaozy ny tirage",serverRule:"Ny serveur no mitantana ny lalao 1m30 + tirage 1–30. Tsy azo averina ny ticket efa tapaka.",lblAccount:"Kaonty",lblMyWallet:"Adresse Portefeuille USD:",lblBalance:"Solde USD",btnRefresh:"Havaozy",navDeposit:"Dépôt",navWithdraw:"Retrait",navHistory:"Historique",navSupport:"Support",navPass:"Mot de passe",titleDeposit:"Dépôt manuel",lblWallet:"Wallet / réseau",lblDepAmt:"Montant (Crypto min $1 | Mobile Money min 4 500 Ar)",lblRef:"Référence de paiement (obligatoire)",lblCapture:"Capture d'écran (sary porofo)",lblProof:"Fanamarihana fanampiny (optionnel)",btnDeposit:"ALEFA NY DEMANDE DÉPÔT",lblWdAmt:"1. Montant (Minimum $2)",lblPrincipal:"2. Ity ny adresse principal ahafahana mandray ny retrait izay ho validena:",btnValidateWd:"Valider le retrait",lblWdMethod:"3. Fomba handraisana",lblWdDest:"4. Numéro na adresse handraisana",noteWd:"Frais: 5%. Ora: 08:30–18:00 (Madagascar), 1 isaky ny 24 ora.",btnAcceptWd:"Accepter le retrait (soumis à 1 à 4 minutes)",btnSend:"ALEFA",titlePass:"Fanovana mot de passe",lblOldPass:"Mot de passe taloha",lblNewPass:"Mot de passe vaovao",btnChangePass:"OVAY",lblLang:"Safidio ny fiteny",btnLogout:"Hivoaka / Déconnexion"},
-fr:{authTitle:"Connexion / Inscription",tabLogin:"Connexion",tabRegister:"Inscription",lblPhone:"Numéro mobile",lblPass:"Mot de passe",btnLogin:"SE CONNECTER",lblFullName:"Nom complet",lblCountry:"Pays",lblPhoneCode:"Numéro mobile (+261...)",lblPassMin:"Mot de passe (8 caractères min)",lblConfirm:"Confirmer le mot de passe",chkAge:"Je confirme avoir 18 ans ou plus.",chkTerms:"J'accepte les conditions.",btnRegister:"CRÉER UN COMPTE",navAccount:"Mon Compte",chooseTable:"Choisissez votre Table LUCKY",lobbyNote:"Cliquez sur JOUER pour entrer dans la table.",btnBack:"← Tables",gameRule:"Choisissez 5 numéros différents (1–30). Minimum 2 et maximum 5 tickets.",lblPicked:"Numéros choisis",btnAddTicket:"+ AJOUTER TICKET",btnClear:"Effacer",btnPlay:"ACCEPTER ET JOUER",btnRefreshDraw:"Actualiser",serverRule:"Le serveur gère le jeu 1m30 + tirage 1–30. Les tickets validés ne sont plus remboursables.",lblAccount:"Compte",lblMyWallet:"Adresse Portefeuille USD :",lblBalance:"Solde USD",btnRefresh:"Actualiser",navDeposit:"Dépôt",navWithdraw:"Retrait",navHistory:"Historique",navSupport:"Support",navPass:"Mot de passe",titleDeposit:"Dépôt manuel",lblWallet:"Portefeuille / réseau",lblDepAmt:"Montant (Crypto min 1 $ | Mobile Money min 4 500 Ar)",lblRef:"Référence de paiement (obligatoire)",lblCapture:"Capture d'écran (preuve)",lblProof:"Remarque supplémentaire (optionnel)",btnDeposit:"ENVOYER LA DEMANDE",lblWdAmt:"1. Montant (Minimum 2 $)",lblPrincipal:"2. Adresse principale pour recevoir et valider le retrait :",btnValidateWd:"Valider le retrait",lblWdMethod:"3. Méthode de réception",lblWdDest:"4. Numéro ou adresse de réception",noteWd:"Frais : 5%. Heures : 08h30–18h00 (Madagascar), 1 fois / 24h.",btnAcceptWd:"Accepter le retrait (soumis à 1 à 4 minutes)",btnSend:"ENVOYER",titlePass:"Changer le mot de passe",lblOldPass:"Ancien mot de passe",lblNewPass:"Nouveau mot de passe",btnChangePass:"MODIFIER",lblLang:"Choisir la langue",btnLogout:"Déconnexion"},
-en:{authTitle:"Login / Register",tabLogin:"Login",tabRegister:"Register",lblPhone:"Mobile number",lblPass:"Password",btnLogin:"LOGIN",lblFullName:"Full name",lblCountry:"Country",lblPhoneCode:"Mobile number (+261...)",lblPassMin:"Password (8 chars min)",lblConfirm:"Confirm password",chkAge:"I confirm I am 18 or older.",chkTerms:"I accept the terms.",btnRegister:"CREATE ACCOUNT",navAccount:"My Account",chooseTable:"Choose a LUCKY Table",lobbyNote:"Press PLAY on any table to enter.",btnBack:"← Tables",gameRule:"Pick 5 unique numbers (1–30). Minimum 2, maximum 5 tickets.",lblPicked:"Selected",btnAddTicket:"+ ADD TICKET",btnClear:"Clear",btnPlay:"ACCEPT AND PLAY",btnRefreshDraw:"Refresh",serverRule:"Server runs 1m30 betting + 1–30 draw automatically. Submitted tickets cannot be cancelled.",lblAccount:"Account",lblMyWallet:"My USD Wallet ID:",lblBalance:"USD Balance",btnRefresh:"Refresh",navDeposit:"Deposit",navWithdraw:"Withdraw",navHistory:"History",navSupport:"Support",navPass:"Password",titleDeposit:"Manual Deposit",lblWallet:"Wallet / network",lblDepAmt:"Amount (Crypto min $1 | Mobile Money min 4,500 MGA)",lblRef:"Payment reference (required)",lblCapture:"Screenshot (payment proof)",lblProof:"Extra note (optional)",btnDeposit:"SUBMIT DEPOSIT",lblWdAmt:"1. Amount (Minimum $2)",lblPrincipal:"2. Principal address for receiving & validating withdrawal:",btnValidateWd:"Valider le retrait",lblWdMethod:"3. Payout method",lblWdDest:"4. Destination number or address",noteWd:"Fee: 5%. Hours: 08:30–18:00 (Madagascar), once per 24h.",btnAcceptWd:"Accept withdrawal (1 to 4 minutes processing)",btnSend:"SEND",titlePass:"Change password",lblOldPass:"Old password",lblNewPass:"New password",btnChangePass:"UPDATE",lblLang:"Language",btnLogout:"Logout"}
+mg:{authTitle:"Midira / Mamorona kaonty",tabLogin:"Connexion",tabRegister:"Inscription",lblPhone:"Numéro mobile",lblPass:"Mot de passe",btnLogin:"MIDIRA",lblFullName:"Anarana feno",lblCountry:"Firenena",lblPhoneCode:"Numéro mobile (+261...)",lblPassMin:"Mot de passe (8 litera min)",lblConfirm:"Hamarino ny mot de passe",chkAge:"Manamarina aho fa 18 taona na mihoatra.",chkTerms:"Manaiky ny fepetra sy fitsipika.",btnRegister:"MAMORONA KAONTY",navAccount:"Mon Compte",chooseTable:"Safidio ny Table LUCKY",lobbyNote:"Tsindrio ny JOUER amin'ny table tianao hilalaovana.",btnBack:"← Tables",waitDraw:"Mandeha ny tirage. Miandrasa mandra-pahatapitry ny fihodinana.",gameRule:"Misafidiana isa 5 samihafa (1–30). Ticket 2 farafahakeliny ary 5 farafahabetsany.",lblPicked:"Isa voafidy",btnAddTicket:"+ ADD TICKET",btnClear:"Fafao",btnPlay:"ACCEPTER ET JOUER",lblAccount:"Kaonty",lblMyWallet:"ID Kaonty:",lblBalance:"Solde USD",navDeposit:"Dépôt",navWithdraw:"Retrait",navHistory:"Historique",navSupport:"Support",navPass:"Mot de passe",titleDeposit:"Dépôt manuel",lblWallet:"Wallet / réseau",lblDepAmt:"Montant (Crypto min $1 | Mobile Money min 4 500 Ar)",lblRef:"Référence de paiement (obligatoire)",lblCapture:"Capture d'écran (sary porofo)",lblProof:"Fanamarihana fanampiny (optionnel)",btnDeposit:"ALEFA NY DEMANDE DÉPÔT",noFunds:"Tsy ampy ny solde-nao hanaovana retrait (Minimum $2.00 ilaina).",lblWdAmt:"1. Montant (Minimum $2)",lblPrincipal:"2. Ity ny adresse principal ahafahana mandray ny retrait izay ho validena:",btnValidateWd:"Valider le retrait",lblWdMethod:"3. Fomba handraisana",lblWdDest:"4. Numéro na adresse handraisana",noteWd:"Frais: 5%. Ora: 08:30–18:00 (Madagascar), 1 isaky ny 24 ora.",btnAcceptWd:"Accepter le retrait (soumis à 1 à 4 minutes)",btnSend:"ALEFA",titlePass:"Fanovana mot de passe",lblOldPass:"Mot de passe taloha",lblNewPass:"Mot de passe vaovao",btnChangePass:"OVAY",lblLang:"Safidio ny fiteny",btnLogout:"Hivoaka / Déconnexion"},
+fr:{authTitle:"Connexion / Inscription",tabLogin:"Connexion",tabRegister:"Inscription",lblPhone:"Numéro mobile",lblPass:"Mot de passe",btnLogin:"SE CONNECTER",lblFullName:"Nom complet",lblCountry:"Pays",lblPhoneCode:"Numéro mobile (+261...)",lblPassMin:"Mot de passe (8 caractères min)",lblConfirm:"Confirmer le mot de passe",chkAge:"Je confirme avoir 18 ans ou plus.",chkTerms:"J'accepte les conditions.",btnRegister:"CRÉER UN COMPTE",navAccount:"Mon Compte",chooseTable:"Choisissez votre Table LUCKY",lobbyNote:"Cliquez sur JOUER pour entrer dans la table.",btnBack:"← Tables",waitDraw:"Une partie est déjà en cours. Veuillez patienter jusqu'à la fin du tour.",gameRule:"Choisissez 5 numéros différents (1–30). Minimum 2 et maximum 5 tickets.",lblPicked:"Numéros choisis",btnAddTicket:"+ AJOUTER TICKET",btnClear:"Effacer",btnPlay:"ACCEPTER ET JOUER",lblAccount:"Compte",lblMyWallet:"ID Compte :",lblBalance:"Solde USD",navDeposit:"Dépôt",navWithdraw:"Retrait",navHistory:"Historique",navSupport:"Support",navPass:"Mot de passe",titleDeposit:"Dépôt manuel",lblWallet:"Portefeuille / réseau",lblDepAmt:"Montant (Crypto min 1 $ | Mobile Money min 4 500 Ar)",lblRef:"Référence de paiement (obligatoire)",lblCapture:"Capture d'écran (preuve)",lblProof:"Remarque supplémentaire (optionnel)",btnDeposit:"ENVOYER LA DEMANDE",noFunds:"Solde insuffisant pour retirer (Minimum 2.00 $ requis).",lblWdAmt:"1. Montant (Minimum 2 $)",lblPrincipal:"2. Adresse principale pour recevoir et valider le retrait :",btnValidateWd:"Valider le retrait",lblWdMethod:"3. Méthode de réception",lblWdDest:"4. Numéro ou adresse de réception",noteWd:"Frais : 5%. Heures : 08h30–18h00 (Madagascar), 1 fois / 24h.",btnAcceptWd:"Accepter le retrait (soumis à 1 à 4 minutes)",btnSend:"ENVOYER",titlePass:"Changer le mot de passe",lblOldPass:"Ancien mot de passe",lblNewPass:"Nouveau mot de passe",btnChangePass:"MODIFIER",lblLang:"Choisir la langue",btnLogout:"Déconnexion"},
+en:{authTitle:"Login / Register",tabLogin:"Login",tabRegister:"Register",lblPhone:"Mobile number",lblPass:"Password",btnLogin:"LOGIN",lblFullName:"Full name",lblCountry:"Country",lblPhoneCode:"Mobile number (+261...)",lblPassMin:"Password (8 chars min)",lblConfirm:"Confirm password",chkAge:"I confirm I am 18 or older.",chkTerms:"I accept the terms.",btnRegister:"CREATE ACCOUNT",navAccount:"My Account",chooseTable:"Choose a LUCKY Table",lobbyNote:"Press PLAY on any table to enter.",btnBack:"← Tables",waitDraw:"A draw is in progress. Please wait until the round finishes.",gameRule:"Pick 5 unique numbers (1–30). Minimum 2, maximum 5 tickets.",lblPicked:"Selected",btnAddTicket:"+ ADD TICKET",btnClear:"Clear",btnPlay:"ACCEPT AND PLAY",lblAccount:"Account",lblMyWallet:"Account ID:",lblBalance:"USD Balance",navDeposit:"Deposit",navWithdraw:"Withdraw",navHistory:"History",navSupport:"Support",navPass:"Password",titleDeposit:"Manual Deposit",lblWallet:"Wallet / network",lblDepAmt:"Amount (Crypto min $1 | Mobile Money min 4,500 MGA)",lblRef:"Payment reference (required)",lblCapture:"Screenshot (payment proof)",lblProof:"Extra note (optional)",btnDeposit:"SUBMIT DEPOSIT",noFunds:"Insufficient balance to withdraw (Minimum $2.00 required).",lblWdAmt:"1. Amount (Minimum $2)",lblPrincipal:"2. Principal address for receiving & validating withdrawal:",btnValidateWd:"Valider le retrait",lblWdMethod:"3. Payout method",lblWdDest:"4. Destination number or address",noteWd:"Fee: 5%. Hours: 08:30–18:00 (Madagascar), once per 24h.",btnAcceptWd:"Accept withdrawal (1 to 4 minutes processing)",btnSend:"SEND",titlePass:"Change password",lblOldPass:"Old password",lblNewPass:"New password",btnChangePass:"UPDATE",lblLang:"Language",btnLogout:"Logout"}
 };
 
 function setLang(l){lang=T[l]?l:"mg";localStorage.setItem("mada_lang",lang);$("langTop").value=lang;$("langAcc").value=lang;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(T[lang][k])el.textContent=T[lang][k];});renderLobby();}
@@ -185,17 +210,25 @@ function message(t,ok=false){$("message").textContent=t;$("message").classList.r
 function hideMsg(){$("message").classList.add("hidden");}
 async function api(u,o={}){const r=await fetch(u,{...o,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(o.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.message||"Erreur serveur");return d;}
 function showApp(on){$("authPanel").classList.toggle("hidden",on);$("appPanel").classList.toggle("hidden",!on);}
-async function refreshMe(){const d=await api("/api/me");me=d.user;$("memberName").textContent=me.nom+" (@"+me.username+")";$("memberWallet").textContent=me.address||("ML-USD-"+me.id);$("balance").textContent="$"+Number(me.balance).toFixed(2);showApp(true);}
 
-function showMain(m){hideMsg();["game","account"].forEach(x=>$("main-"+x).classList.toggle("hidden",x!==m));document.querySelectorAll("#mainNav button").forEach(b=>b.classList.toggle("secondary",b.dataset.main!==m));}
-function showAcc(a){hideMsg();["deposit","withdraw","history","support","password"].forEach(x=>$("acc-"+x).classList.toggle("hidden",x!==a));document.querySelectorAll("#accNav button").forEach(b=>b.classList.toggle("secondary",b.dataset.acc!==a));if(a==="history")loadHistory();}
+function updateWithdrawUI(){
+  const bal=Number(me?.balance||0);
+  const ok=bal>=2;
+  $("wdNoFunds").classList.toggle("hidden",ok);
+  $("wdForm").classList.toggle("hidden",!ok);
+  if(!ok)$("wdStep2").classList.add("hidden");
+}
+
+async function refreshMe(){const d=await api("/api/me");me=d.user;$("memberName").textContent=me.nom+" (@"+me.username+")";$("memberWallet").textContent=me.address||("ML-USD-"+me.id);$("balance").textContent="$"+Number(me.balance).toFixed(2);updateWithdrawUI();showApp(true);}
+
+function showMain(m){hideMsg();["game","account"].forEach(x=>$("main-"+x).classList.toggle("hidden",x!==m));document.querySelectorAll("#mainNav button").forEach(b=>b.classList.toggle("secondary",b.dataset.main!==m));if(m==="account")refreshMe().catch(()=>{});}
+function showAcc(a){hideMsg();["deposit","withdraw","history","support","password"].forEach(x=>$("acc-"+x).classList.toggle("hidden",x!==a));document.querySelectorAll("#accNav button").forEach(b=>b.classList.toggle("secondary",b.dataset.acc!==a));if(a==="history")loadHistory();if(a==="withdraw")refreshMe().catch(()=>{});}
 
 $("loginTab").onclick=()=>{hideMsg();$("loginForm").classList.remove("hidden");$("registerForm").classList.add("hidden");$("loginTab").classList.remove("secondary");$("registerTab").classList.add("secondary");};
 $("registerTab").onclick=()=>{hideMsg();$("registerForm").classList.remove("hidden");$("loginForm").classList.add("hidden");$("registerTab").classList.remove("secondary");$("loginTab").classList.add("secondary");};
 $("loginBtn").onclick=async()=>{try{const d=await api("/api/login",{method:"POST",body:JSON.stringify({numero:$("loginNumero").value,password:$("loginPassword").value})});token=d.token;localStorage.setItem("mada_token",token);await refreshMe();await loadWallets();await loadGame();message("OK!",true);}catch(e){message(e.message);}};
 $("registerBtn").onclick=async()=>{try{const d=await api("/api/register",{method:"POST",body:JSON.stringify({username:$("regUsername").value,nom:$("regNom").value,pays:$("regPays").value,numero:$("regNumero").value,password:$("regPassword").value,confirmPassword:$("regConfirm").value,ageConfirmed:$("age").checked,termsAccepted:$("terms").checked})});message(d.message,true);$("loginTab").click();$("loginNumero").value=$("regNumero").value;}catch(e){message(e.message);}};
 $("logoutBtn").onclick=()=>{token="";me=null;activeTable=null;localStorage.removeItem("mada_token");showApp(false);message("OK.",true);};
-$("refreshBtn").onclick=async()=>{try{await refreshMe();message("OK.",true);}catch(e){message(e.message);}};
 document.querySelectorAll("#mainNav button").forEach(b=>b.onclick=()=>showMain(b.dataset.main));
 document.querySelectorAll("#accNav button").forEach(b=>b.onclick=()=>showAcc(b.dataset.acc));
 
@@ -216,7 +249,7 @@ function renderLobby(){
 
 function updatePlayBtn(){$("enterGameBtn").disabled=draft.length<2||draft.length>5||!roundOpen;}
 function renderNumbers(){$("numberGrid").innerHTML="";for(let n=1;n<=30;n++){const b=document.createElement("button");b.className="num"+(selected.includes(n)?" selected":"");b.textContent=n;b.onclick=()=>{if(selected.includes(n))selected=selected.filter(x=>x!==n);else if(selected.length<5)selected.push(n);renderNumbers();};$("numberGrid").appendChild(b);}$("selectionCount").textContent=selected.length+" / 5";}
-function renderDraft(){const p={PETIT:.5,MOYEN:2.5,VIP:5};$("draftTickets").innerHTML=draft.map((t,i)=>`<div class="ticket"><b>${i+1}. ${esc(t.category)} — $${p[t.category].toFixed(2)}</b><div>${t.numbers.join(" - ")}</div><button class="secondary" data-remove="${i}">X</button></div>`).join("");$("draftTickets").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{draft.splice(Number(b.dataset.remove),1);renderDraft();});updatePlayBtn();}
+function renderDraft(){const p={PETIT:.5,MOYEN:2.5,VIP:5};$("draftTickets").innerHTML=draft.map((t,i)=>`<div class="ticket"><b>${i+1}. ${esc(t.category)} — $${p[t.category].toFixed(2)}</b><div>${t.numbers.map(n=>`<span class="ball">${n}</span>`).join(" ")}</div><button class="secondary" data-remove="${i}">X</button></div>`).join("");$("draftTickets").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{draft.splice(Number(b.dataset.remove),1);renderDraft();});updatePlayBtn();}
 $("addTicketBtn").onclick=()=>{if(!activeTable)return;if(selected.length!==5)return message("5 numbers required.");if(draft.length>=5)return message("Max 5 tickets.");draft.push({category:activeTable,numbers:[...selected].sort((a,b)=>a-b)});selected=[];renderNumbers();renderDraft();};
 $("clearDraftBtn").onclick=()=>{draft=[];selected=[];renderNumbers();renderDraft();};
 $("enterGameBtn").onclick=async()=>{try{const d=await api("/api/lucky/enter",{method:"POST",body:JSON.stringify({table:activeTable,tickets:draft})});draft=[];renderDraft();await refreshMe();await loadGame();message(d.message+" ($"+Number(d.charged).toFixed(2)+")",true);}catch(e){message(e.message);}};
@@ -228,19 +261,27 @@ async function loadGame(){
     if(!activeTable||!d.round){roundOpen=false;updatePlayBtn();return;}
     const r=d.round,rem=r.status==="open"?Math.max(0,Math.ceil((new Date(r.closesAt)-Date.now())/1000)):0;
     roundOpen=r.status==="open"&&rem>0;updatePlayBtn();
-    let t=`${r.table} • Manche #${r.id} — ${r.status.toUpperCase()} | Tiercé: $${Number(r.tircePool||0).toFixed(2)} | Quinté: $${Number(r.quintePool||0).toFixed(2)}`;
-    if(r.status==="open")t+=`\n⏳ ${rem}s`;
-    if(r.status==="drawing")t+=`\n🔒 Tirage en cours / Mandeha ny tirage...`;
-    if(r.drawnNumbers?.length)t+="\n🎱 "+r.drawnNumbers.join(", ");
+    $("poolTirce").textContent="$"+Number(r.tircePool||0).toFixed(2);
+    $("poolQuinte").textContent="$"+Number(r.quintePool||0).toFixed(2);
+    const drawn=(r.drawnNumbers||[]).map(Number);
+    $("lastBall").textContent=drawn.length?drawn[drawn.length-1]:"?";
+    $("drawnBalls").innerHTML=drawn.map(n=>`<span class="ball drawn">${n}</span>`).join("");
+    $("drawMeta").textContent=`Manche #${r.id} | Tirés: ${drawn.length}/30 | Restants: ${30-drawn.length}`+(r.status==="open"?` | ⏳ ${rem}s`:"");
+    $("waitBox").classList.toggle("hidden",r.status!=="drawing");
+    $("betBox").classList.toggle("hidden",!roundOpen);
     if(r.status==="finished"){
-      t+=r.winnerTicketId?`\n🏆 Ticket #${r.winnerTicketId} — $${Number(r.prize).toFixed(2)}`:"\n✅ Tapitra ny tirage.";
+      $("roundWinner").classList.remove("hidden");
+      $("roundWinner").textContent=r.winnerTicketId?`🏆 Ticket #${r.winnerTicketId} — Loka $${Number(r.prize).toFixed(2)}`:"✅ Tapitra ny tirage.";
       if(lastFin!==r.id){lastFin=r.id;refreshMe().catch(()=>{});}
-    }
-    if((d.tickets||[]).length)t+="\n\n"+d.tickets.map(x=>`• #${x.id} [${(x.numbers||[]).join("-")}] — ${x.matched_count||0}/5 (${x.status}${Number(x.prize)>0?" +$"+Number(x.prize).toFixed(2):""})`).join("\n");
-    $("roundInfo").textContent=t;
-  }catch(e){$("roundInfo").textContent=e.message;}
+    }else{$("roundWinner").classList.add("hidden");}
+    $("myTicketsArea").innerHTML=(d.tickets||[]).map(x=>{
+      const nums=(Array.isArray(x.numbers)?x.numbers:[]).map(Number);
+      const balls=nums.map(n=>`<span class="ball ${drawn.includes(n)?"hit":""}">${n}</span>`).join(" ");
+      const prize=Number(x.prize)>0?` <b style="color:#8ff0bd">+$${Number(x.prize).toFixed(2)}</b>`:"";
+      return `<div class="ticket"><div class="muted" style="margin-bottom:6px">Ticket #${x.id} — ${x.matched_count||0}/5 (${esc(x.status)})${prize}</div><div>${balls}</div></div>`;
+    }).join("");
+  }catch(e){$("drawMeta").textContent=e.message;}
 }
-$("refreshGameBtn").onclick=loadGame;
 
 async function loadWallets(){const d=await api("/api/wallets");wallets=d.wallets||[];$("wallet").innerHTML=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.network)} (${esc(w.currency)})</option>`).join("");showWalletAddress();}
 function showWalletAddress(){const w=wallets.find(x=>x.id===$("wallet").value);$("walletAddress").textContent=w?`${w.network}\n${w.address}\nID: ${me?.address||""}`:"...";}
@@ -276,8 +317,10 @@ $("depositBtn").onclick=async()=>{
 };
 
 $("validateWdBtn").onclick=()=>{
-  const v=Number($("withdrawAmount").value);
-  if(!Number.isFinite(v)||v<2)return message("Retrait minimum: 2 USD.");
+  const bal=Number(me?.balance||0),v=Number($("withdrawAmount").value);
+  if(bal<2)return message(T[lang].noFunds);
+  if(!Number.isFinite(v)||v<2)return message("Minimum: 2 USD.");
+  if(v>bal)return message("Solde insuffisant ($"+bal.toFixed(2)+").");
   hideMsg();$("wdStep2").classList.remove("hidden");
 };
 $("withdrawBtn").onclick=async()=>{
@@ -289,13 +332,12 @@ $("withdrawBtn").onclick=async()=>{
 };
 
 async function loadHistory(){try{const d=await api("/api/history");$("historyList").innerHTML=[...(d.deposits||[]).map(x=>`<div class="ticket"><b>Dépôt #${x.id}</b> — ${esc(x.amount)} ${esc(x.currency)} (${esc(x.method)}) — ${esc(x.reference)} — <b>${esc(x.status)}</b></div>`),...(d.withdrawals||[]).map(x=>`<div class="ticket"><b>Retrait #${x.id}</b> — $${Number(x.amount).toFixed(2)} (net $${Number(x.payout).toFixed(2)}) — ${esc(x.method)}: ${esc(x.destination)} — <b>${esc(x.status)}</b></div>`),...(d.tickets||[]).map(x=>`<div class="ticket"><b>Ticket #${x.id}</b> (${esc(x.category)}) — [${esc(Array.isArray(x.numbers)?x.numbers.join(" - "):x.numbers)}] — ${x.matched_count||0}/5 — <b>${esc(x.status)}</b>${Number(x.prize)>0?" — $"+Number(x.prize).toFixed(2):""}</div>`)].join("")||'<div class="muted">—</div>';}catch(e){message(e.message);}}
-$("historyBtn").onclick=loadHistory;
 $("supportBtn").onclick=async()=>{try{const d=await api("/api/support",{method:"POST",body:JSON.stringify({message:$("supportMessage").value})});message(d.message,true);$("supportMessage").value="";}catch(e){message(e.message);}};
 $("passwordBtn").onclick=async()=>{try{const d=await api("/api/change-password",{method:"POST",body:JSON.stringify({oldPassword:$("oldPassword").value,newPassword:$("newPassword").value})});$("oldPassword").value="";$("newPassword").value="";message(d.message,true);}catch(e){message(e.message);}};
 
 setLang(lang);renderNumbers();renderDraft();renderLobby();
 if(token){refreshMe().then(()=>loadWallets()).then(()=>loadGame()).catch(()=>{token="";localStorage.removeItem("mada_token");showApp(false);});}
-setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{});},3000);
+setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{});},2000);
 </script>
 </body>
 </html>
