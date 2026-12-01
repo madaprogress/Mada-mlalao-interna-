@@ -1,1 +1,209 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><style>body{font-family:Arial;background:#0f172a;color:#fff;text-align:center;padding:20px}nav a{display:inline-block;background:#334155;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;margin:4px}input{width:90%;max-width:320px;padding:12px;margin:6px;border-radius:10px;border:0}button{padding:10px 14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin:4px}.card{background:#1e293b;padding:18px;border-radius:16px;max-width:500px;margin:15px auto}.row{border:1px solid #334155;padding:10px;border-radius:10px;margin:6px 0;text-align:left}.notif{background:#f59e0b;color:#000}</style></head><body><h1>🔐 ADMIN <span id="bell"></span></h1><nav><a href="/">👤 Membre</a><a href="/wallet.html">💰 Wallet</a><a href="/admin.html">🔐 Admin</a></nav><div class="card"><input id="key" type="password" placeholder="ADMIN_API_KEY"><button onclick="load()">Se connecter</button><p id="msg"></p><h3>🔔 Notifications Automatiques</h3><div id="notifs"></div><h3>Depots</h3><div id="dep"></div><h3>Retraits</h3><div id="with"></div><h3>Wallet Principal</h3><div id="princ"></div></div><script>async function load(){const h={'x-admin-key':key.value};const n=await fetch('/api/admin/notifications',{headers:h}).then(r=>r.json());if(n.message) return msg.innerText=n.message;bell.innerText=n.unread?`🔔 ${n.unread} NOUVEAU`:'';msg.innerText='Connecte OK';notifs.innerHTML=n.notifications.map(x=>`<div class="row notif">${x.message}<br><small>${x.created_at}</small></div>`).join('')||'Aucune';const d=await fetch('/api/admin/deposits',{headers:h}).then(r=>r.json());dep.innerHTML=d.deposits.map(x=>`<div class="row">${x.nom} - ${x.method} - ${x.amount} USD - Comm: ${x.commission} - ${x.status} <button onclick="val('deposit',${x.id},'approve')">✅</button><button onclick="val('deposit',${x.id},'reject')">❌</button></div>`).join('');const w=await fetch('/api/admin/withdrawals',{headers:h}).then(r=>r.json());with.innerHTML=w.withdrawals.map(x=>`<div class="row">${x.nom} - ${x.method} - ${x.amount} - ${x.status} <button onclick="val('withdraw',${x.id},'approve')">✅</button><button onclick="val('withdraw',${x.id},'reject')">❌</button></div>`).join('');const p=await fetch('/api/principal-wallet').then(r=>r.json());princ.innerHTML=`Commission Totale: ${p.principal.total_commission} USD - Total Depots: ${p.principal.total_deposits} USD`;setTimeout(load,10000)}async function val(type,id,action){await fetch('/api/admin/validate',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value},body:JSON.stringify({type,id,action})});load()}</script></body></html>
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MADA MLALAO — ADMIN</title>
+<style>
+:root{--bg:#0e0911;--panel:#1e1220;--pink:#f04483;--text:#fff;--muted:#c9b8c5;--line:#50334a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(140deg,#0e0911,#25101f);color:var(--text);font-family:Arial,sans-serif}
+header{padding:16px;text-align:center;background:#190e1b;border-bottom:1px solid var(--line)}
+header h1{margin:0;color:#ff6b9d;letter-spacing:2px;font-size:22px}
+main{max-width:960px;margin:auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+input{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #65445c;border-radius:9px;background:#130e16;color:#fff}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--pink);color:#fff;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:#54304c}
+button.okbtn{background:#1b7a4b}
+button.badbtn{background:#9b1f3f}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.card{border:1px solid #68445f;border-radius:12px;padding:14px;margin:10px 0;background:#261628}
+.msg{padding:10px;border-radius:8px;background:#382438;margin:10px 0}
+.ok{color:#8ff0bd}.bad{color:#ff9ba9}.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:bold;background:#49263d}
+.badge.pending{background:#996515;color:#fff}
+.badge.approved{background:#1b7a4b;color:#fff}
+.badge.rejected{background:#8c1d38;color:#fff}
+.proof-img{max-width:100%;max-height:320px;border-radius:8px;border:1px solid #68445f;margin-top:8px;display:block;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>MADA MLALAO — ESPACE ADMIN</h1>
+  <div class="muted">Fitantanana Dépôt, Retrait, Support &amp; Membres</div>
+</header>
+
+<main>
+  <div id="msg" class="msg hidden"></div>
+
+  <section class="panel">
+    <label>ADMIN_KEY</label>
+    <input id="adminKey" type="password" placeholder="Ampidiro ny ADMIN_KEY...">
+    <div class="row">
+      <button id="btnDeposits">1. Demandes Dépôt</button>
+      <button id="btnWithdrawals">2. Demandes Retrait</button>
+      <button id="btnSupport">3. Support (Hafatra)</button>
+      <button class="secondary" id="btnMembers">Membres</button>
+      <button class="secondary" id="btnStats">Stats (15%)</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 id="listTitle" style="margin-top:0;color:#ff78a8">Safidio ny lisitra tiana hojerena</h2>
+    <div id="results" class="muted">Ampidiro ny ADMIN_KEY etsy ambony dia tsindrio ny bokotra iray.</div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+$("adminKey").value = sessionStorage.getItem("mada_admin_key") || "";
+$("adminKey").oninput = () => sessionStorage.setItem("mada_admin_key", $("adminKey").value.trim());
+
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function showMsg(t, ok = false) {
+  $("msg").textContent = t;
+  $("msg").className = "msg " + (ok ? "ok" : "bad");
+  $("msg").classList.remove("hidden");
+}
+
+function badge(status) {
+  const s = String(status || "pending");
+  const label = s === "pending" ? "EN VÉRIFICATION" : s.toUpperCase();
+  return `<span class="badge ${esc(s)}">${esc(label)}</span>`;
+}
+
+function renderProof(proof) {
+  const p = String(proof || "").trim();
+  if (!p) return `<div class="muted">Tsy misy capture d'écran.</div>`;
+  if (p.startsWith("data:image/")) {
+    return `<div class="muted" style="margin-top:6px"><b>Capture d'écran:</b><img class="proof-img" src="${esc(p)}" onclick="window.open(this.src,'_blank')"></div>`;
+  }
+  return `<div class="muted"><b>Porofo:</b> ${esc(p)}</div>`;
+}
+
+async function loadAdmin(type) {
+  const key = $("adminKey").value.trim();
+  if (!key) return showMsg("Ampidiro aloha ny ADMIN_KEY.");
+  const routes = {
+    deposits: "/api/admin/deposits",
+    withdrawals: "/api/admin/withdrawals",
+    support: "/api/admin/support",
+    members: "/api/admin/members",
+    stats: "/api/admin/stats"
+  };
+  const titles = {
+    deposits: "1. Demandes de Dépôt",
+    withdrawals: "2. Demandes de Retrait",
+    support: "3. Messages Support",
+    members: "Lisitry ny Membres",
+    stats: "Statistiques & Commission 15%"
+  };
+  $("listTitle").textContent = titles[type];
+
+  try {
+    const r = await fetch(routes[type], { headers: { "x-admin-key": key } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.message || "ADMIN_KEY diso");
+
+    if (type === "stats") {
+      $("results").innerHTML = `
+        <div class="card">
+          <div><b>Isan'ny Membres:</b> ${d.users}</div>
+          <div><b>Dépôts en attente:</b> ${d.pendingDeposits}</div>
+          <div><b>Commission 15% totale:</b> <span style="color:#8ff0bd;font-weight:bold">$${Number(d.commissionBalance || 0).toFixed(2)}</span></div>
+          <div><b>Adresse Commission:</b> ${esc(d.commissionAddress)}</div>
+        </div>`;
+      return;
+    }
+
+    const items = d.deposits || d.withdrawals || d.support || d.members || [];
+    if (!items.length) { $("results").innerHTML = "Tsy misy zavatra eto amin'izao."; return; }
+
+    $("results").innerHTML = items.map(x => {
+      if (type === "deposits") {
+        const btns = x.status === "pending"
+          ? `<div style="margin-top:10px"><button class="okbtn" data-act="approve" data-type="deposit" data-id="${x.id}" data-amt="${esc(x.amount)}" data-cur="${esc(x.currency)}">Approuver</button><button class="badbtn" data-act="reject" data-type="deposit" data-id="${x.id}">Refuser</button></div>` : "";
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b>Dépôt #${x.id} — ${esc(x.amount)} ${esc(x.currency)}</b>${badge(x.status)}</div>
+          <div class="muted">
+            <b>ID Membre:</b> #${x.user_id} (${esc(x.user_address || "")}) — ${esc(x.nom)} (${esc(x.numero)})<br>
+            <b>Méthode / Adresse:</b> ${esc(x.method)}<br>
+            <b>Référence:</b> ${esc(x.reference)}<br>
+            <b>Date:</b> ${esc(x.date || x.created_at)}
+          </div>
+          ${renderProof(x.proof)}
+          ${btns}
+        </div>`;
+      }
+
+      if (type === "withdrawals") {
+        const btns = x.status === "pending"
+          ? `<div style="margin-top:10px"><button class="okbtn" data-act="approve" data-type="withdrawal" data-id="${x.id}">Approuver</button><button class="badbtn" data-act="reject" data-type="withdrawal" data-id="${x.id}">Refuser</button></div>` : "";
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b>Retrait #${x.id} — $${Number(x.amount).toFixed(2)} (Net: $${Number(x.payout).toFixed(2)})</b>${badge(x.status)}</div>
+          <div class="muted">
+            <b>ID Membre:</b> #${x.user_id} (${esc(x.user_address || "")}) — ${esc(x.nom)} (${esc(x.numero)})<br>
+            <b>Adresse principal:</b> ${esc(x.principal_wallet || "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA")}<br>
+            <b>Fomba handraisana:</b> ${esc(x.method)}<br>
+            <b>Numéro / Adresse manokana:</b> <b style="color:#ffd2e4">${esc(x.destination)}</b><br>
+            <b>Frais 5%:</b> $${Number(x.fee).toFixed(2)} | <b>Date:</b> ${esc(x.created_at)}
+          </div>
+          ${btns}
+        </div>`;
+      }
+
+      if (type === "support") {
+        return `<div class="card">
+          <b>${esc(x.nom)}</b> — ID #${x.user_id} (${esc(x.user_address || "")}) | Tel: ${esc(x.numero)}
+          <div style="margin:8px 0;white-space:pre-wrap">${esc(x.message)}</div>
+          <div class="muted">${esc(x.date || x.created_at)}</div>
+        </div>`;
+      }
+
+      return `<div class="card">
+        <b>#${x.id} — ${esc(x.nom)}</b> (@${esc(x.username)})<br>
+        <div class="muted">Portefeuille: ${esc(x.address)} | Tel: ${esc(x.numero)} | Pays: ${esc(x.pays)} | Solde: <b style="color:#8ff0bd">$${Number(x.balance || 0).toFixed(2)}</b></div>
+      </div>`;
+    }).join("");
+
+    $("results").querySelectorAll("[data-act]").forEach(b => {
+      b.onclick = async () => {
+        const t = b.dataset.type, id = Number(b.dataset.id), action = b.dataset.act;
+        let convertedUSD;
+        if (t === "deposit" && action === "approve") {
+          const defVal = b.dataset.cur === "USD" ? b.dataset.amt : "";
+          const v = prompt("Montant USD hampidirina amin'ny solde-n'ny membre :", defVal);
+          if (v === null) return;
+          convertedUSD = Number(v);
+          if (!Number.isFinite(convertedUSD) || convertedUSD <= 0) return showMsg("Ampidiro ny vola USD marina (> 0).");
+        }
+        try {
+          const res = await fetch("/api/admin/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-admin-key": key },
+            body: JSON.stringify({ type: t, id, action, convertedUSD })
+          });
+          const out = await res.json();
+          if (!res.ok) throw new Error(out.message || "Erreur");
+          showMsg(out.message, true);
+          loadAdmin(type);
+        } catch (e) { showMsg(e.message); }
+      };
+    });
+  } catch (e) {
+    showMsg(e.message);
+  }
+}
+
+$("btnDeposits").onclick = () => loadAdmin("deposits");
+$("btnWithdrawals").onclick = () => loadAdmin("withdrawals");
+$("btnSupport").onclick = () => loadAdmin("support");
+$("btnMembers").onclick = () => loadAdmin("members");
+$("btnStats").onclick = () => loadAdmin("stats");
+</script>
+</body>
+</html>
+<!-- === FARANY ADMIN.HTML === -->
