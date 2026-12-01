@@ -1,733 +1,213 @@
-
 <!doctype html>
-<html lang="fr">
+<html lang="mg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MADA MLALAO</title>
 <style>
-:root{--bg:#0b1220;--panel:#131f33;--line:#263650;--pink:#f04478;--text:#f7f8fc;--muted:#aab6ca;--green:#31c48d}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#101b30,#080d17);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-header{padding:18px 16px;text-align:center;background:#111c30;border-bottom:1px solid var(--line)}
-header h1{margin:0;color:#ff6b9a;letter-spacing:2px;font-size:24px}
-header small{color:var(--muted)}
-main{width:min(620px,94%);margin:22px auto 60px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 12px 30px #0003}
-h2{margin:0 0 16px;font-size:20px}
-h3{margin:15px 0 8px}
-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:13px;border:1px solid #344762;background:#0c1627;color:white;border-radius:10px;font-size:15px}
-textarea{min-height:90px;resize:vertical}
-button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;background:var(--pink);color:white;cursor:pointer}
-button.secondary{background:#263650}
-button.green{background:#16865e}
-button:disabled{opacity:.5}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.actions button{flex:1}
-.muted{color:var(--muted);font-size:13px;line-height:1.5}
-.hidden{display:none!important}
-.msg{padding:11px;border-radius:9px;background:#263650;margin:10px 0;white-space:pre-wrap}
-.msg.error{background:#672d40}
-.msg.ok{background:#164a3b}
-.row{display:flex;gap:10px;align-items:center}
-.row>*{flex:1}
-.wallet{padding:13px;border:1px solid var(--line);border-radius:11px;margin:12px 0;background:#0c1627;overflow-wrap:anywhere}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#263650;color:#dce5f5;font-size:12px}
-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
-nav button{background:#263650}
-nav button.active{background:var(--pink)}
-.numgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}
-.numgrid button{padding:8px 0;background:#263650;border-radius:7px;font-size:12px}
-.numgrid button.selected{background:var(--pink);outline:2px solid white}
-.ticket{padding:10px;border:1px solid var(--line);border-radius:9px;margin:7px 0}
-.checkline{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:13px;margin-top:12px}
-.checkline input{width:auto;margin-top:2px}
-@media(max-width:400px){
- .card{padding:15px}
- .numgrid{gap:3px}
- .numgrid button{font-size:11px;padding:7px 0}
-}
+:root{--bg:#100b13;--panel:#211522;--pink:#f04483;--red:#b51f4e;--text:#fff;--muted:#c9b8c5;--line:#50334a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#100b13,#24101e);color:var(--text);font-family:Arial,sans-serif}
+header{padding:18px;text-align:center;background:#1c101d;border-bottom:1px solid var(--line)}header h1{margin:0;color:#ff6b9d;letter-spacing:2px}
+main{max-width:950px;margin:auto;padding:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0;box-shadow:0 8px 24px #0004}
+h2,h3{margin-top:0;color:#ff78a8}input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #65445c;border-radius:9px;background:#130e16;color:white}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--pink);color:white;font-weight:bold;cursor:pointer;margin:4px}button.secondary{background:#54304c}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.balance{font-size:25px;color:#ff8eb5;font-weight:bold}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-width:90px}.numbers{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0}
+.num{padding:12px 0;background:#39243a;border:1px solid #68445f;border-radius:9px;text-align:center;cursor:pointer;font-weight:bold}
+.num.selected{background:#e83d7b;border-color:#ffb0ca}.ticket{border:1px solid #68445f;border-radius:10px;padding:12px;margin:8px 0}
+.msg{padding:10px;border-radius:8px;background:#382438;margin:10px 0;white-space:pre-wrap}.ok{color:#8ff0bd}.bad{color:#ff9ba9}
+label{font-size:13px;color:var(--muted)}.pill{display:inline-block;padding:5px 9px;background:#49263d;border-radius:20px;margin:3px}
+@media(min-width:650px){.numbers{grid-template-columns:repeat(10,1fr)}}
 </style>
 </head>
 <body>
-
-<header>
- <h1>MADA MLALAO</h1>
- <small id="subtitle">Plateforme internationale • Unité de compte: USD</small>
-</header>
-
+<header><h1>MADA MLALAO</h1><div class="muted">LUCKY • PETIT • MOYEN • VIP</div></header>
 <main>
-<section id="authView">
+<div id="message" class="msg hidden"></div>
 
- <div class="card" id="loginBox">
-  <h2 id="loginTitle">SE CONNECTER</h2>
-  <label id="loginPhoneLabel">Numéro de téléphone international</label>
-  <input id="loginPhone" placeholder="+261..." autocomplete="tel">
-
-  <label id="loginPassLabel">Mot de passe</label>
-  <input id="loginPass" type="password" placeholder="Mot de passe">
-
-  <div class="actions">
-   <button onclick="login()" id="loginButton">SE CONNECTER</button>
-   <button class="secondary" onclick="showRegister()" id="createButton">CRÉER UN COMPTE</button>
+<section id="authPanel" class="panel">
+  <h2>Midira / Mamorona kaonty</h2>
+  <div class="row"><button id="loginTab">Connexion</button><button class="secondary" id="registerTab">Inscription</button></div>
+  <div id="loginForm">
+    <label>Numéro mobile</label><input id="loginNumero" placeholder="+261..." autocomplete="tel">
+    <label>Mot de passe</label><input id="loginPassword" type="password">
+    <button id="loginBtn">MIDIRA</button>
   </div>
- </div>
-
- <div class="card hidden" id="registerBox">
-  <h2 id="registerTitle">CRÉER UN COMPTE</h2>
-
-  <label id="usernameLabel">Nom d'utilisateur</label>
-  <input id="regUsername" placeholder="luckyPlayer">
-
-  <label id="nameLabel">Nom complet</label>
-  <input id="regName" placeholder="Nom complet">
-
-  <label id="countryLabel">Pays / indicatif téléphonique</label>
-  <select id="regCountry">
-   <option value="MG">Madagascar (+261)</option>
-   <option value="FR">France (+33)</option>
-   <option value="US">États-Unis (+1)</option>
-   <option value="GB">Royaume-Uni (+44)</option>
-   <option value="CA">Canada (+1)</option>
-   <option value="RE">La Réunion (+262)</option>
-   <option value="MU">Maurice (+230)</option>
-   <option value="ZA">Afrique du Sud (+27)</option>
-   <option value="KE">Kenya (+254)</option>
-   <option value="NG">Nigeria (+234)</option>
-   <option value="DE">Allemagne (+49)</option>
-   <option value="BE">Belgique (+32)</option>
-   <option value="CH">Suisse (+41)</option>
-   <option value="IN">Inde (+91)</option>
-   <option value="AE">Émirats arabes unis (+971)</option>
-   <option value="SG">Singapour (+65)</option>
-  </select>
-
-  <label id="regPhoneLabel">Numéro de téléphone (sans indicatif)</label>
-  <input id="regPhone" placeholder="034...">
-
-  <label id="regPassLabel">Mot de passe (8 caractères minimum)</label>
-  <input id="regPass" type="password">
-
-  <label id="regConfirmLabel">Confirmer le mot de passe</label>
-  <input id="regConfirm" type="password">
-
-  <label class="checkline">
-   <input type="checkbox" id="ageCheck">
-   <span id="ageText">Je confirme avoir 18 ans ou plus.</span>
-  </label>
-
-  <label class="checkline">
-   <input type="checkbox" id="termsCheck">
-   <span id="termsText">J'accepte les conditions d'utilisation et la politique de confidentialité.</span>
-  </label>
-
-  <div class="actions">
-   <button onclick="register()" id="registerButton">S'INSCRIRE</button>
-   <button class="secondary" onclick="showLogin()" id="backButton">RETOUR</button>
+  <div id="registerForm" class="hidden">
+    <label>Username</label><input id="regUsername" placeholder="anarana">
+    <label>Nom complet</label><input id="regNom">
+    <label>Pays</label><input id="regPays" value="Madagascar">
+    <label>Numéro mobile miaraka amin'ny indicatif</label><input id="regNumero" placeholder="+261...">
+    <label>Mot de passe (8 caractères minimum)</label><input id="regPassword" type="password">
+    <label>Hamarino ny mot de passe</label><input id="regConfirm" type="password">
+    <label><input id="age" type="checkbox" style="width:auto"> Manamarina aho fa 18 taona na mihoatra.</label><br>
+    <label><input id="terms" type="checkbox" style="width:auto"> Manaiky ny fepetra sy fitsipika.</label><br>
+    <button id="registerBtn">MAMORONA KAONTY</button>
   </div>
- </div>
-
- <div id="authMsg"></div>
 </section>
 
-<section id="appView" class="hidden">
-
- <div class="card">
-  <div class="row">
-   <div>
-    <span class="pill" id="accountPill">MON COMPTE</span>
-    <h2 id="welcome" style="margin:9px 0 0">Bonjour</h2>
-   </div>
-   <div style="text-align:right">
-    <div class="muted" id="balanceLabel">SOLDE</div>
-    <strong id="balance">$0.00</strong>
-   </div>
+<section id="appPanel" class="hidden">
+  <div class="panel">
+    <div class="row"><div><div class="muted">Kaonty</div><strong id="memberName">—</strong></div><div><div class="muted">Solde USD</div><div class="balance" id="balance">$0.00</div></div></div>
+    <button class="secondary" id="refreshBtn">Havaozy</button><button class="secondary" id="logoutBtn">Hivoaka</button>
   </div>
- </div>
+  <nav>
+    <button data-page="game">LUCKY</button><button class="secondary" data-page="deposit">Dépôt</button>
+    <button class="secondary" data-page="withdraw">Retrait</button><button class="secondary" data-page="history">Historique</button>
+    <button class="secondary" data-page="support">Support</button><button class="secondary" data-page="password">Mot de passe</button><button class="secondary" data-page="admin">Admin</button>
+  </nav>
 
- <nav>
-  <button class="active" data-page="account" onclick="page('account',this)" id="navAccount">MON COMPTE</button>
-  <button data-page="deposit" onclick="page('deposit',this)" id="navDeposit">DÉPÔT</button>
-  <button data-page="lucky" onclick="page('lucky',this)">LUCKY</button>
-  <button data-page="history" onclick="page('history',this)" id="navHistory">HISTORIQUE</button>
-  <button data-page="support" onclick="page('support',this)" id="navSupport">SUPPORT</button>
-  <button data-page="password" onclick="page('password',this)" id="navPassword">MOT DE PASSE</button>
- </nav>
+  <section id="page-game" class="panel">
+    <h2>LUCKY — Quinté</h2>
+    <p class="muted">Misafidiana isa 5 samihafa eo anelanelan'ny 1 sy 30 isaky ny ticket. Ticket 2 farafahakeliny ary 5 farafahabetsany.</p>
+    <div class="row">
+      <div><label>Karazana ticket</label><select id="category"><option value="PETIT">PETIT — $0.50</option><option value="MOYEN">MOYEN — $2.50</option><option value="VIP">VIP — $5.00</option></select></div>
+      <div><label>Isa voafidy</label><div id="selectionCount" class="balance">0 / 5</div></div>
+    </div>
+    <div id="numberGrid" class="numbers"></div>
+    <button id="addTicketBtn">+ ADD TICKET</button>
+    <div id="draftTickets"></div>
+    <div class="row"><button id="clearDraftBtn" class="secondary">Fafao ny safidy</button><button id="enterGameBtn" disabled>ACCEPTER ET JOUER</button></div>
+    <div id="roundInfo" class="msg">Tsy mbola misy manche misokatra.</div>
+    <button id="refreshGameBtn" class="secondary">Havaozy ny tirage</button>
+    <p class="muted">Ny serveur no manao ny tirage kisendrasendra 1–30. Raha misy ticket mahafeno 5/5 voalohany dia tapitra avy hatrany ny tirage ary omena azy ny Quinté.</p>
+  </section>
 
- <div id="accountPage" class="card">
-  <h2 id="accountTitle">MON COMPTE</h2>
+  <section id="page-deposit" class="panel hidden">
+    <h2>Dépôt manuel</h2>
+    <label>Wallet / réseau</label><select id="wallet"></select>
+    <div id="walletAddress" class="msg">Safidio ny wallet.</div>
+    <label>Montant (USD na Ariary arakaraka ny wallet)</label><input id="depositAmount" type="number" min="1" step="0.01">
+    <label>Référence de paiement (obligatoire)</label><input id="depositReference">
+    <label>Porofon'ny paiement (optionnel)</label><textarea id="depositProof" rows="2"></textarea>
+    <button id="depositBtn">ALEFA NY DEMANDE DÉPÔT</button>
+    <p class="muted">Tsy miditra amin'ny solde ny dépôt raha tsy voamarina amin'ny admin. Minimum $1 na 4 500 Ar.</p>
+  </section>
 
-  <label for="languageSelect" id="languageLabel">Choisir la langue</label>
-  <select id="languageSelect" onchange="changeLanguage(this.value)">
-   <option value="mg">🇲🇬 Malagasy</option>
-   <option value="en">🇬🇧 English</option>
-   <option value="fr">🇫🇷 Français</option>
-  </select>
+  <section id="page-withdraw" class="panel hidden">
+    <h2>Retrait</h2>
+    <label>Montant alaina (USD)</label><input id="withdrawAmount" type="number" min="2" step="0.01" placeholder="Minimum $2">
+    <label>Fomba handraisana</label><select id="withdrawMethod"><option>YAS MONEY</option><option>ORANGE MONEY</option><option>AIRTEL MONEY</option><option>USDT BEP20</option><option>USDT TRC20</option><option>Autre</option></select>
+    <label>Numéro na adresse handraisana</label><input id="withdrawDestination">
+    <div class="msg">Frais retrait: 5%. Tsy misy commission 15% amin'ny retrait. Ora: 08:30–18:00 (Madagascar), fangatahana iray isaky ny 24 ora.</div>
+    <button id="withdrawBtn">HANGATAKA RETRAIT</button>
+  </section>
 
-  <p id="profile" class="muted"></p>
-  <p class="muted" id="accountUnit">USD no unité ampiasaina amin'ny kaonty.</p>
-  <button class="secondary" onclick="logout()" id="logoutButton">DÉCONNEXION</button>
- </div>
-
- <div id="depositPage" class="card hidden">
-  <h2 id="depositTitle">FAIRE UN DÉPÔT</h2>
-  <p class="muted" id="depositDescription">
-   Safidio ny fomba fandoavana. Miseho avy hatrany ny laharana
-   na adiresy mifanaraka aminy. Ny fangatahana dia miandry
-   fanamarinana admin.
-  </p>
-
-  <label id="walletLabel">Mode de paiement</label>
-  <select id="walletSelect" onchange="showWallet()">
-   <option value="">-- Choisir --</option>
-  </select>
-
-  <div id="walletInfo" class="wallet hidden"></div>
-
-  <label>Montant (<span id="currencyLabel">USD</span>)</label>
-  <input id="depAmount" type="number" min="0.01" step="0.01" placeholder="Montant">
-
-  <label id="referenceLabel">Référence de transaction</label>
-  <input id="depRef" placeholder="Référence reçue après paiement">
-
-  <label id="proofLabel">Preuve (lien ou détail facultatif)</label>
-  <textarea id="depProof" placeholder="Lien vers preuve ou information utile"></textarea>
-
-  <button style="width:100%;margin-top:14px" onclick="submitDeposit()" id="depositButton">
-   ENVOYER LA DEMANDE
-  </button>
-
-  <p class="muted" id="depositNote">
-   Madagascar: minimum 4 500 Ar. Crypto: montant exprimé en USD.
-   Tsy ampidirina amin'ny solde ny dépôt raha tsy voamarina.
-  </p>
- </div>
-
- <div id="historyPage" class="card hidden">
-  <h2 id="historyTitle">HISTORIQUE DÉPÔT</h2>
-  <div id="historyList" class="muted">Chargement...</div>
- </div>
-
- <div id="supportPage" class="card hidden">
-  <h2 id="supportTitle">SUPPORT</h2>
-  <label id="supportMessageLabel">Votre message</label>
-  <textarea id="supportMessage"></textarea>
-  <button style="width:100%;margin-top:12px" onclick="sendSupport()" id="supportButton">ENVOYER</button>
- </div>
-
- <div id="passwordPage" class="card hidden">
-  <h2 id="passwordTitle">CHANGER MOT DE PASSE</h2>
-  <label id="oldPassLabel">Mot de passe actuel</label>
-  <input id="oldPass" type="password">
-
-  <label id="newPassLabel">Nouveau mot de passe</label>
-  <input id="newPass" type="password">
-
-  <button style="width:100%;margin-top:12px" onclick="changePassword()" id="passwordButton">MODIFIER</button>
- </div>
-
- <div id="luckyPage" class="card hidden">
-  <h2 id="luckyTitle">LUCKY • 90 NUMÉROS</h2>
-  <p class="muted" id="luckyDescription">Misafidiana isa 5, dia tehirizo ny ticket-nao.</p>
-
-  <div class="pill">
-   <span id="selectedLabel">Isa voafidy:</span>
-   <span id="selectedCount">0</span>/5
-  </div>
-
-  <div id="numberGrid" class="numgrid"></div>
-
-  <div class="actions">
-   <button onclick="acceptTicket()" id="acceptTicketButton">ACCEPTER LE TICKET</button>
-   <button class="secondary" onclick="clearSelection()" id="clearButton">EFFACER</button>
-  </div>
-
-  <h3 id="ticketsTitle">Mes tickets</h3>
-  <div id="ticketsList" class="muted">Tsy mbola misy ticket.</div>
- </div>
-
- <div id="appMsg"></div>
+  <section id="page-history" class="panel hidden"><h2>Historique</h2><button id="historyBtn" class="secondary">Havaozy</button><div id="historyList"></div></section>
+  <section id="page-support" class="panel hidden"><h2>Support</h2><textarea id="supportMessage" rows="4" placeholder="Soraty eto ny hafatra..."></textarea><button id="supportBtn">ALEFA</button></section>
+  <section id="page-password" class="panel hidden"><h2>Fanovana mot de passe</h2><label>Ancien mot de passe</label><input id="oldPassword" type="password"><label>Mot de passe vaovao</label><input id="newPassword" type="password"><button id="passwordBtn">OVAY</button></section>
+  <section id="page-admin" class="panel hidden"><h2>Admin — espace réservé</h2><label>ADMIN_KEY (tsy zaraina amin'ny mpikambana)</label><input id="adminKey" type="password"><div class="row"><button id="adminMembersBtn">Membres</button><button id="adminDepositsBtn">Dépôts</button><button id="adminWithdrawalsBtn">Retraits</button><button id="adminSupportBtn">Support</button></div><div id="adminResults" class="msg">Ampidiro ny ADMIN_KEY napetraka ao amin'ny Render.</div></section>
 </section>
 </main>
-
 <script>
-let token=localStorage.getItem("madaToken")||"";
-let currentUser=null;
-let wallets=[];
-let selected=[];
-let tickets=[];
-
 const $=id=>document.getElementById(id);
-
-const translations={
- mg:{
-  subtitle:"Sehatra iraisam-pirenena • Vola ampiasaina: USD",
-  loginTitle:"HIDITRA",phoneLabel:"Laharan-telefaonina iraisam-pirenena",
-  passwordLabel:"Tenimiafina",login:"HIDITRA",create:"HAMORONA KAONTY",
-  username:"Anaran'ny mpampiasa",name:"Anarana feno",
-  country:"Firenena / kaody antso",regPhone:"Laharan-telefaonina (tsy misy kaody)",
-  regPass:"Tenimiafina (litera 8 farafahakeliny)",
-  confirm:"Hamarino ny tenimiafina",age:"Manamarina aho fa 18 taona na mihoatra.",
-  terms:"Manaiky ny fepetra fampiasana sy ny politika momba ny tsiambaratelo aho.",
-  register:"HISORATRA ANARANA",back:"HIVERINA",
-  account:"KAONTIKO",balance:"AMBIMBAVA",deposit:"FAMETRAHANA VOLA",
-  history:"TANTARA",support:"FANAMPIANA",password:"TENIMIAFINA",
-  language:"Fidio ny fiteny",unit:"USD no vola ampiasaina amin'ny kaonty.",
-  logout:"HIVOAKA",depositTitle:"HAMETRAKA VOLA",
-  depositDescription:"Safidio ny fomba fandoavana. Miseho ny laharana na adiresy. Miandry fanamarinana ataon'ny admin ny fangatahana.",
-  wallet:"Fomba fandoavana",choose:"-- Misafidiana --",
-  amount:"Vola",reference:"Laharan'ny transaction",
-  proof:"Porofon'ny fandoavana (rohy na fanazavana)",
-  sendDeposit:"HANDEFa FANGATAHANA",
-  depositNote:"Madagasikara: 4 500 Ar farafahakeliny. Crypto: USD. Tsy ampidirina amin'ny solde ny vola raha tsy voamarina.",
-  historyTitle:"TANTARAN'NY FAMETRAHANA VOLA",
-  noDeposit:"Mbola tsy misy fametrahana vola.",
-  supportTitle:"FANAMPIANA",message:"Hafatrao",send:"HANDEFa",
-  passwordTitle:"HANOVA TENIMIAFINA",oldPass:"Tenimiafina taloha",
-  newPass:"Tenimiafina vaovao",modify:"HANOVA",
-  luckyTitle:"LUCKY • ISA 90",
-  luckyDescription:"Misafidiana isa 5, dia tehirizo ny tapakilanao.",
-  selected:"Isa voafidy:",accept:"HANAMARINA NY TAPAKILA",
-  clear:"HAMAFANA",tickets:"Ny tapakilako",noTicket:"Mbola tsy misy tapakila.",
-  loading:"Eo am-piandrasana...",noHistory:"Tsy mbola misy dépôt.",
-  hello:"Salama"
- },
- en:{
-  subtitle:"International platform • Account currency: USD",
-  loginTitle:"LOG IN",phoneLabel:"International phone number",
-  passwordLabel:"Password",login:"LOG IN",create:"CREATE ACCOUNT",
-  username:"Username",name:"Full name",country:"Country / calling code",
-  regPhone:"Phone number (without country code)",
-  regPass:"Password (minimum 8 characters)",confirm:"Confirm password",
-  age:"I confirm that I am 18 years old or older.",
-  terms:"I accept the terms of use and privacy policy.",
-  register:"REGISTER",back:"BACK",account:"MY ACCOUNT",
-  balance:"BALANCE",deposit:"DEPOSIT",history:"HISTORY",
-  support:"SUPPORT",password:"PASSWORD",language:"Choose language",
-  unit:"USD is the currency used in this account.",logout:"LOG OUT",
-  depositTitle:"MAKE A DEPOSIT",
-  depositDescription:"Choose a payment method. The receiving number or address will appear. Your request will wait for admin verification.",
-  wallet:"Payment method",choose:"-- Choose --",amount:"Amount",
-  reference:"Transaction reference",proof:"Payment proof (link or details)",
-  sendDeposit:"SUBMIT REQUEST",
-  depositNote:"Madagascar: minimum 4,500 Ar. Crypto: amount in USD. Deposits are credited only after verification.",
-  historyTitle:"DEPOSIT HISTORY",noDeposit:"No deposits yet.",
-  supportTitle:"SUPPORT",message:"Your message",send:"SEND",
-  passwordTitle:"CHANGE PASSWORD",oldPass:"Current password",
-  newPass:"New password",modify:"UPDATE",luckyTitle:"LUCKY • 90 NUMBERS",
-  luckyDescription:"Choose 5 numbers and save your ticket.",
-  selected:"Selected numbers:",accept:"CONFIRM TICKET",
-  clear:"CLEAR",tickets:"My tickets",noTicket:"No tickets yet.",
-  loading:"Loading...",noHistory:"No deposits yet.",hello:"Hello"
- },
- fr:{
-  subtitle:"Plateforme internationale • Unité de compte: USD",
-  loginTitle:"SE CONNECTER",phoneLabel:"Numéro de téléphone international",
-  passwordLabel:"Mot de passe",login:"SE CONNECTER",create:"CRÉER UN COMPTE",
-  username:"Nom d'utilisateur",name:"Nom complet",
-  country:"Pays / indicatif téléphonique",
-  regPhone:"Numéro de téléphone (sans indicatif)",
-  regPass:"Mot de passe (8 caractères minimum)",
-  confirm:"Confirmer le mot de passe",
-  age:"Je confirme avoir 18 ans ou plus.",
-  terms:"J'accepte les conditions d'utilisation et la politique de confidentialité.",
-  register:"S'INSCRIRE",back:"RETOUR",account:"MON COMPTE",
-  balance:"SOLDE",deposit:"DÉPÔT",history:"HISTORIQUE",
-  support:"SUPPORT",password:"MOT DE PASSE",
-  language:"Choisir la langue",
-  unit:"USD est la monnaie utilisée dans le compte.",
-  logout:"DÉCONNEXION",depositTitle:"FAIRE UN DÉPÔT",
-  depositDescription:"Choisissez un mode de paiement. Le numéro ou l'adresse s'affichera. La demande attendra la validation de l'administrateur.",
-  wallet:"Mode de paiement",choose:"-- Choisir --",amount:"Montant",
-  reference:"Référence de transaction",proof:"Preuve de paiement (lien ou détail)",
-  sendDeposit:"ENVOYER LA DEMANDE",
-  depositNote:"Madagascar: minimum 4 500 Ar. Crypto: montant en USD. Le dépôt est crédité après vérification.",
-  historyTitle:"HISTORIQUE DES DÉPÔTS",noDeposit:"Aucun dépôt.",
-  supportTitle:"SUPPORT",message:"Votre message",send:"ENVOYER",
-  passwordTitle:"CHANGER LE MOT DE PASSE",
-  oldPass:"Mot de passe actuel",newPass:"Nouveau mot de passe",
-  modify:"MODIFIER",luckyTitle:"LUCKY • 90 NUMÉROS",
-  luckyDescription:"Choisissez 5 numéros et enregistrez votre ticket.",
-  selected:"Numéros choisis:",accept:"ACCEPTER LE TICKET",
-  clear:"EFFACER",tickets:"Mes tickets",noTicket:"Aucun ticket pour le moment.",
-  loading:"Chargement...",noHistory:"Aucun dépôt.",hello:"Bonjour"
- }
-};
-
-function changeLanguage(lang){
- if(!translations[lang])lang="mg";
- localStorage.setItem("madaLanguage",lang);
- document.documentElement.lang=lang;
- const t=translations[lang];
-
- const set=(id,key)=>{if($(id))$(id).textContent=t[key]};
-
- set("subtitle","subtitle");
- set("loginTitle","loginTitle");
- set("loginPhoneLabel","phoneLabel");
- set("loginPassLabel","passwordLabel");
- set("loginButton","login");
- set("createButton","create");
- set("registerTitle","create");
- set("usernameLabel","username");
- set("nameLabel","name");
- set("countryLabel","country");
- set("regPhoneLabel","regPhone");
- set("regPassLabel","regPass");
- set("regConfirmLabel","confirm");
- set("ageText","age");
- set("termsText","terms");
- set("registerButton","register");
- set("backButton","back");
- set("accountPill","account");
- set("accountTitle","account");
- set("balanceLabel","balance");
- set("navAccount","account");
- set("navDeposit","deposit");
- set("navHistory","history");
- set("navSupport","support");
- set("navPassword","password");
- set("languageLabel","language");
- set("accountUnit","unit");
- set("logoutButton","logout");
- set("depositTitle","depositTitle");
- set("depositDescription","depositDescription");
- set("walletLabel","wallet");
- set("referenceLabel","reference");
- set("proofLabel","proof");
- set("depositButton","sendDeposit");
- set("depositNote","depositNote");
- set("historyTitle","historyTitle");
- set("supportTitle","supportTitle");
- set("supportMessageLabel","message");
- set("supportButton","send");
- set("passwordTitle","passwordTitle");
- set("oldPassLabel","oldPass");
- set("newPassLabel","newPass");
- set("passwordButton","modify");
- set("luckyTitle","luckyTitle");
- set("luckyDescription","luckyDescription");
- set("selectedLabel","selected");
- set("acceptTicketButton","accept");
- set("clearButton","clear");
- set("ticketsTitle","tickets");
-
- $("loginPass").placeholder=t.passwordLabel;
- $("depAmount").placeholder=t.amount;
- $("depRef").placeholder=t.reference;
- $("depProof").placeholder=t.proof;
-
- const walletOption=$("walletSelect").options[0];
- if(walletOption)walletOption.text=t.choose;
-
- if($("welcome").textContent){
-  $("welcome").textContent=t.hello+", "+(currentUser?.nom||"");
- }
-
- if(tickets.length===0)$("ticketsList").textContent=t.noTicket;
-}
-
-function loadLanguage(){
- const saved=localStorage.getItem("madaLanguage")||"mg";
- $("languageSelect").value=saved;
- changeLanguage(saved);
-}
-
-function message(id,text,err=false){
- $(id).innerHTML=text
-  ?`<div class="msg ${err?'error':'ok'}">${escapeHtml(text)}</div>`
-  :"";
-}
-
-function escapeHtml(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-async function api(url,method="GET",body=null){
- const opts={method,headers:{"Content-Type":"application/json"}};
- if(token)opts.headers.Authorization="Bearer "+token;
- if(body)opts.body=JSON.stringify(body);
-
- const r=await fetch("/api"+url,opts);
- const data=await r.json().catch(()=>({message:"Réponse serveur invalide"}));
- if(!r.ok)throw new Error(data.message||"Erreur");
- return data;
-}
-
-function showRegister(){
- $("loginBox").classList.add("hidden");
- $("registerBox").classList.remove("hidden");
- message("authMsg","");
-}
-
-function showLogin(){
- $("registerBox").classList.add("hidden");
- $("loginBox").classList.remove("hidden");
- message("authMsg","");
-}
-
-async function register(){
- try{
-  const country=$("regCountry").value;
-  const dial={
-   MG:"+261",FR:"+33",US:"+1",GB:"+44",CA:"+1",
-   RE:"+262",MU:"+230",ZA:"+27",KE:"+254",NG:"+234",
-   DE:"+49",BE:"+32",CH:"+41",IN:"+91",AE:"+971",SG:"+65"
-  }[country];
-
-  let local=$("regPhone").value.replace(/[^\d]/g,"");
-  if(local.startsWith("0"))local=local.slice(1);
-
-  const d=await api("/register","POST",{
-   username:$("regUsername").value,
-   nom:$("regName").value,
-   pays:country,
-   numero:dial+local,
-   password:$("regPass").value,
-   confirmPassword:$("regConfirm").value,
-   ageConfirmed:$("ageCheck").checked,
-   termsAccepted:$("termsCheck").checked
-  });
-
-  message("authMsg",d.message);
-  showLogin();
-  $("loginPhone").value=d.user.numero;
- }catch(e){
-  message("authMsg",e.message,true);
- }
-}
-
-async function login(){
- try{
-  const d=await api("/login","POST",{
-   numero:$("loginPhone").value,
-   password:$("loginPass").value
-  });
-  token=d.token;
-  localStorage.setItem("madaToken",token);
-  await enterApp();
- }catch(e){
-  message("authMsg",e.message,true);
- }
-}
-
-async function enterApp(){
- try{
-  const d=await api("/me");
-  currentUser=d.user;
-  $("authView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  renderUser();
-  loadLanguage();
-  await loadWallets();
-  await loadHistory();
-  page("account");
- }catch(e){
-  logout();
-  message("authMsg",e.message,true);
- }
-}
-
-function renderUser(){
- const lang=localStorage.getItem("madaLanguage")||"mg";
- $("welcome").textContent=translations[lang].hello+", "+currentUser.nom;
- $("balance").textContent="$"+Number(currentUser.balance).toFixed(2);
- $("profile").textContent=
-  `Nom: ${currentUser.nom} • Utilisateur: ${currentUser.username} • Téléphone: ${currentUser.numero} • Pays: ${currentUser.pays}`;
-}
-
-function logout(){
- token="";
- currentUser=null;
- localStorage.removeItem("madaToken");
- $("appView").classList.add("hidden");
- $("authView").classList.remove("hidden");
- showLogin();
-}
-
-function page(name,btn){
- ["account","deposit","history","support","password","lucky"].forEach(p=>{
-  $(p+"Page").classList.toggle("hidden",p!==name);
- });
-
- document.querySelectorAll("nav button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===name);
- });
-
- if(name==="history")loadHistory();
- if(name==="lucky")loadTickets();
- message("appMsg","");
-}
-
-async function loadWallets(){
- try{
-  const d=await api("/wallets");
-  wallets=d.wallets||[];
-  const lang=localStorage.getItem("madaLanguage")||"mg";
-  $("walletSelect").innerHTML=
-   `<option value="">${translations[lang].choose}</option>`+
-   wallets.map(w=>
-    `<option value="${escapeHtml(w.id)}">${escapeHtml(w.network)}</option>`
-   ).join("");
- }catch(e){
-  message("appMsg",e.message,true);
- }
-}
-
-function showWallet(){
- const w=wallets.find(x=>x.id===$("walletSelect").value);
- const box=$("walletInfo");
- if(!w){box.classList.add("hidden");return;}
-
- box.classList.remove("hidden");
- $("currencyLabel").textContent=w.currency||(w.type==="mobile"?"MGA":"USD");
-
- box.innerHTML=`
-  <strong>${escapeHtml(w.network)}</strong>
-  <p class="muted">Adiresy / Numéro fandraisana:</p>
-  <div id="walletAddress" style="overflow-wrap:anywhere">${escapeHtml(w.address)}</div>
-  <p class="muted">${w.type==="mobile"?"Mobile Money":"Crypto"} ${w.type==="crypto"?"• Hamarino tsara ny réseau alohan'ny handefasana.":""}</p>
-  <button class="secondary" onclick="copyWallet()">COPIER</button>
- `;
-}
-
-async function copyWallet(){
- const w=wallets.find(x=>x.id===$("walletSelect").value);
- if(w){
+let token=localStorage.getItem("mada_token")||"", me=null, wallets=[], draft=[], selected=[];
+function message(text,ok=false){$("message").textContent=text;$("message").classList.remove("hidden");$("message").className="msg "+(ok?"ok":"bad");}
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.message||"Erreur serveur");return data;}
+function showApp(on){$("authPanel").classList.toggle("hidden",on);$("appPanel").classList.toggle("hidden",!on);}
+async function refreshMe(){const d=await api("/api/me");me=d.user;$("memberName").textContent=me.nom+" (@"+me.username+")";$("balance").textContent="$"+Number(me.balance).toFixed(2);showApp(true);}
+function showPage(p){["game","deposit","withdraw","history","support","password","admin"].forEach(x=>$("page-"+x).classList.toggle("hidden",x!==p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("secondary",b.dataset.page!==p));}
+$("loginTab").onclick=()=>{$("loginForm").classList.remove("hidden");$("registerForm").classList.add("hidden")};
+$("registerTab").onclick=()=>{$("registerForm").classList.remove("hidden");$("loginForm").classList.add("hidden")};
+$("loginBtn").onclick=async()=>{try{const d=await api("/api/login",{method:"POST",body:JSON.stringify({numero:$("loginNumero").value,password:$("loginPassword").value})});token=d.token;localStorage.setItem("mada_token",token);await refreshMe();await loadWallets();await loadGame();message("Tafiditra soa aman-tsara.",true);}catch(e){message(e.message)}};
+$("registerBtn").onclick=async()=>{try{const d=await api("/api/register",{method:"POST",body:JSON.stringify({username:$("regUsername").value,nom:$("regNom").value,pays:$("regPays").value,numero:$("regNumero").value,password:$("regPassword").value,confirmPassword:$("regConfirm").value,ageConfirmed:$("age").checked,termsAccepted:$("terms").checked})});message(d.message,true);$("loginTab").click();$("loginNumero").value=$("regNumero").value;}catch(e){message(e.message)}};
+$("logoutBtn").onclick=()=>{token="";me=null;localStorage.removeItem("mada_token");showApp(false);message("Nivoaka ianao.",true)};
+$("refreshBtn").onclick=async()=>{try{await refreshMe();message("Solde nohavaozina.",true)}catch(e){message(e.message)}};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function renderNumbers(){$("numberGrid").innerHTML="";for(let n=1;n<=30;n++){const b=document.createElement("button");b.className="num"+(selected.includes(n)?" selected":"");b.textContent=n;b.onclick=()=>{if(selected.includes(n))selected=selected.filter(x=>x!==n);else if(selected.length<5)selected.push(n);renderNumbers()};$("numberGrid").appendChild(b)}$("selectionCount").textContent=selected.length+" / 5";}
+function renderDraft(){$("draftTickets").innerHTML=draft.map((t,i)=>`<div class="ticket"><b>${i+1}. ${t.category} — $${({PETIT:.5,MOYEN:2.5,VIP:5})[t.category].toFixed(2)}</b><div>${t.numbers.join(" - ")}</div><button class="secondary" data-remove="${i}">Esory</button></div>`).join("");$("draftTickets").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{draft.splice(Number(b.dataset.remove),1);renderDraft()});$("enterGameBtn").disabled=draft.length<2||draft.length>5;}
+$("addTicketBtn").onclick=()=>{if(selected.length!==5)return message("Misafidiana isa 5 aloha.");if(draft.length>=5)return message("Ticket 5 no fetra.");draft.push({category:$("category").value,numbers:[...selected]});selected=[];
+async function adminGet(route){
+  const key=$("adminKey").value.trim();
+  if(!key) return message("Ampidiro ny ADMIN_KEY.");
   try{
-   await navigator.clipboard.writeText(w.address);
-   message("appMsg","Adiresy voacopier.");
-  }catch{
-   message("appMsg","Tsy afaka copier automatique. Safidio dia adikao ilay adiresy.");
-  }
- }
+    const r=await fetch(route,{headers:{"x-admin-key":key}});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.message||"Admin error");
+    const items=d.members||d.deposits||d.withdrawals||d.support||[];
+    $("adminResults").innerHTML=items.map(x=>{
+      const type=x.user_id?"ID membre: "+x.user_id:"";
+      const title=x.nom||x.username||x.id||"";
+      const details=JSON.stringify(x);
+      const buttons=(x.status==="pending"&&(route.includes("deposits")||route.includes("withdrawals")))
+        ? `<button data-approve="${route.includes("deposits")?"deposit":"withdrawal"}:${x.id}">Approuver</button><button class="secondary" data-reject="${route.includes("deposits")?"deposit":"withdrawal"}:${x.id}">Refuser</button>`:"";
+      return `<div class="ticket"><b>${title} ${type}</b><div class="muted">${details}</div>${buttons}</div>`;
+    }).join("")||"Aucun élément.";
+    $("adminResults").querySelectorAll("[data-approve],[data-reject]").forEach(b=>b.onclick=async()=>{
+      const raw=(b.dataset.approve||b.dataset.reject).split(":");
+      const action=b.dataset.approve?"approve":"reject";
+      let convertedUSD;
+      if(raw[0]==="deposit"&&action==="approve"){
+        convertedUSD=prompt("Montant USD à créditer au membre :");
+        if(convertedUSD===null)return;
+      }
+      try{
+        const result=await fetch("/api/admin/validate",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":key},body:JSON.stringify({type:raw[0],id:Number(raw[1]),action,convertedUSD})});
+        const out=await result.json();if(!result.ok)throw new Error(out.message||"Erreur");
+        message(out.message,true);adminGet(route);
+      }catch(e){message(e.message)}
+    });
+  }catch(e){message(e.message)}
 }
+$("adminMembersBtn").onclick=()=>adminGet("/api/admin/members");
+$("adminDepositsBtn").onclick=()=>adminGet("/api/admin/deposits");
+$("adminWithdrawalsBtn").onclick=()=>adminGet("/api/admin/withdrawals");
+$("adminSupportBtn").onclick=()=>adminGet("/api/admin/support");
 
-async function submitDeposit(){
- try{
-  const d=await api("/deposit","POST",{
-   walletId:$("walletSelect").value,
-   amount:$("depAmount").value,
-   reference:$("depRef").value,
-   proof:$("depProof").value
-  });
-  message("appMsg",d.message);
-  $("depRef").value="";
-  $("depProof").value="";
-  await loadHistory();
- }catch(e){
-  message("appMsg",e.message,true);
- }
+renderNumbers();renderDraft();};
+$("clearDraftBtn").onclick=()=>{draft=[];selected=[];renderNumbers();renderDraft()};
+$("enterGameBtn").onclick=async()=>{try{const d=await api("/api/lucky/enter",{method:"POST",body:JSON.stringify({tickets:draft})});draft=[];renderDraft();await refreshMe();await loadGame();message(d.message+" Total: $"+Number(d.charged).toFixed(2),true);}catch(e){message(e.message)}};
+async function loadGame(){try{const d=await api("/api/lucky/state");if(!d.round){$("roundInfo").textContent="Tsy mbola misy manche.";return;}const r=d.round;let text=`Manche #${r.id} — ${r.status}`;if(r.status==="open"){const remain=Math.max(0,Math.ceil((new Date(r.closesAt)-Date.now())/1000));text+=` — manomboka ny tirage afaka ${remain}s`;}if(r.drawnNumbers?.length)text+="\nIsa nivoaka: "+r.drawnNumbers.join(", ");if(r.status==="finished")text+=r.winnerTicketId?`\nMpandresy: ticket #${r.winnerTicketId} — Quinté $${Number(r.prize).toFixed(2)}`:"\nTsy nisy mpandresy voatahiry.";text+="\nTicket-nao: "+(d.tickets||[]).map(t=>`${t.category} [${(t.numbers||[]).join("-")}] ${t.matched_count||0}/5 ${t.status}`).join(" | ");$("roundInfo").textContent=text;}catch(e){$("roundInfo").textContent=e.message}}
+$("refreshGameBtn").onclick=loadGame;
+async function loadWallets(){const d=await api("/api/wallets");wallets=d.wallets;$("wallet").innerHTML=wallets.map(w=>`<option value="${w.id}">${w.network} (${w.currency})</option>`).join("");showWalletAddress();}
+function showWalletAddress(){const w=wallets.find(x=>x.id===$("wallet").value);$("walletAddress").textContent=w?`${w.network}\n${w.address}`:"Safidio ny wallet."}
+$("wallet").onchange=showWalletAddress;
+$("depositBtn").onclick=async()=>{try{const d=await api("/api/deposit",{method:"POST",body:JSON.stringify({walletId:$("wallet").value,amount:$("depositAmount").value,reference:$("depositReference").value,proof:$("depositProof").value})});message(d.message,true)}catch(e){message(e.message)}};
+$("withdrawBtn").onclick=async()=>{try{const d=await api("/api/withdraw",{method:"POST",body:JSON.stringify({amount:$("withdrawAmount").value,method:$("withdrawMethod").value,destination:$("withdrawDestination").value})});message(`${d.message} Net: $${d.withdrawal.payout.toFixed(2)}; frais: $${d.withdrawal.fee.toFixed(2)}`,true);await refreshMe()}catch(e){message(e.message)}};
+$("historyBtn").onclick=async()=>{try{const d=await api("/api/history");$("historyList").innerHTML=[...(d.deposits||[]).map(x=>`<div class="ticket">Dépôt #${x.id} — ${x.amount} ${x.currency} — ${x.status}</div>`),...(d.withdrawals||[]).map(x=>`<div class="ticket">Retrait #${x.id} — $${x.amount} — frais $${x.fee} — net $${x.payout} — ${x.status}</div>`),...(d.tickets||[]).map(x=>`<div class="ticket">Ticket #${x.id} ${x.category} — ${x.numbers} — ${x.status}</div>`)].join("")||"Tsy mbola misy historique."}catch(e){message(e.message)}};
+$("supportBtn").onclick=async()=>{try{const d=await api("/api/support",{method:"POST",body:JSON.stringify({message:$("supportMessage").value})});message(d.message,true);$("supportMessage").value=""}catch(e){message(e.message)}};
+$("passwordBtn").onclick=async()=>{try{const d=await api("/api/change-password",{method:"POST",body:JSON.stringify({oldPassword:$("oldPassword").value,newPassword:$("newPassword").value})});message(d.message,true)}catch(e){message(e.message)}};
+
+async function adminGet(route){
+  const key=$("adminKey").value.trim();
+  if(!key) return message("Ampidiro ny ADMIN_KEY.");
+  try{
+    const r=await fetch(route,{headers:{"x-admin-key":key}});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.message||"Admin error");
+    const items=d.members||d.deposits||d.withdrawals||d.support||[];
+    $("adminResults").innerHTML=items.map(x=>{
+      const type=x.user_id?"ID membre: "+x.user_id:"";
+      const title=x.nom||x.username||x.id||"";
+      const details=JSON.stringify(x);
+      const buttons=(x.status==="pending"&&(route.includes("deposits")||route.includes("withdrawals")))
+        ? `<button data-approve="${route.includes("deposits")?"deposit":"withdrawal"}:${x.id}">Approuver</button><button class="secondary" data-reject="${route.includes("deposits")?"deposit":"withdrawal"}:${x.id}">Refuser</button>`:"";
+      return `<div class="ticket"><b>${title} ${type}</b><div class="muted">${details}</div>${buttons}</div>`;
+    }).join("")||"Aucun élément.";
+    $("adminResults").querySelectorAll("[data-approve],[data-reject]").forEach(b=>b.onclick=async()=>{
+      const raw=(b.dataset.approve||b.dataset.reject).split(":");
+      const action=b.dataset.approve?"approve":"reject";
+      let convertedUSD;
+      if(raw[0]==="deposit"&&action==="approve"){
+        convertedUSD=prompt("Montant USD à créditer au membre :");
+        if(convertedUSD===null)return;
+      }
+      try{
+        const result=await fetch("/api/admin/validate",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":key},body:JSON.stringify({type:raw[0],id:Number(raw[1]),action,convertedUSD})});
+        const out=await result.json();if(!result.ok)throw new Error(out.message||"Erreur");
+        message(out.message,true);adminGet(route);
+      }catch(e){message(e.message)}
+    });
+  }catch(e){message(e.message)}
 }
+$("adminMembersBtn").onclick=()=>adminGet("/api/admin/members");
+$("adminDepositsBtn").onclick=()=>adminGet("/api/admin/deposits");
+$("adminWithdrawalsBtn").onclick=()=>adminGet("/api/admin/withdrawals");
+$("adminSupportBtn").onclick=()=>adminGet("/api/admin/support");
 
-async function loadHistory(){
- try{
-  const d=await api("/history");
-  const lang=localStorage.getItem("madaLanguage")||"mg";
-  $("historyList").innerHTML=d.deposits?.length
-   ?d.deposits.map(x=>`
-    <div class="ticket">
-     <b>${escapeHtml(x.method)}</b> —
-     ${escapeHtml(x.amount)} ${escapeHtml(x.currency)}
-     <br><span class="muted">
-      Réf: ${escapeHtml(x.reference)} •
-      ${escapeHtml(x.status)} •
-      ${new Date(x.created_at).toLocaleString()}
-     </span>
-    </div>`).join("")
-   :translations[lang].noHistory;
- }catch(e){
-  $("historyList").textContent=e.message;
- }
-}
-
-async function sendSupport(){
- try{
-  const d=await api("/support","POST",{message:$("supportMessage").value});
-  message("appMsg",d.message);
-  $("supportMessage").value="";
- }catch(e){
-  message("appMsg",e.message,true);
- }
-}
-
-async function changePassword(){
- try{
-  const d=await api("/change-password","POST",{
-   oldPassword:$("oldPass").value,
-   newPassword:$("newPass").value
-  });
-  message("appMsg",d.message);
-  $("oldPass").value="";
-  $("newPass").value="";
- }catch(e){
-  message("appMsg",e.message,true);
- }
-}
-
-function buildGrid(){
- $("numberGrid").innerHTML=
-  Array.from({length:90},(_,i)=>i+1)
-   .map(n=>`<button id="n${n}" onclick="toggleNumber(${n})">${n}</button>`)
-   .join("");
-}
-
-function toggleNumber(n){
- if(selected.includes(n)){
-  selected=selected.filter(x=>x!==n);
- }else if(selected.length<5){
-  selected.push(n);
- }else{return;}
-
- $("n"+n).classList.toggle("selected",selected.includes(n));
- $("selectedCount").textContent=selected.length;
-}
-
-function clearSelection(){
- selected=[];
- buildGrid();
- $("selectedCount").textContent="0";
-}
-
-async function acceptTicket(){
- if(selected.length!==5){
-  message("appMsg","Misafidiana isa 5 aloha.",true);
-  return;
- }
- try{
-  const d=await api("/lucky/demo-ticket","POST",{numbers:selected});
-  tickets.unshift(d.ticket);
-  clearSelection();
-  renderTickets();
-  message("appMsg",d.message);
- }catch(e){
-  message("appMsg",e.message,true);
- }
-}
-
-async function loadTickets(){
- try{
-  const d=await api("/lucky/demo-tickets");
-  tickets=d.tickets||[];
-  renderTickets();
- }catch(e){
-  message("appMsg",e.message,true);
- }
-}
-
-function renderTickets(){
- const lang=localStorage.getItem("madaLanguage")||"mg";
- $("ticketsList").innerHTML=tickets.length
-  ?tickets.map(t=>`<div class="ticket">#${escapeHtml(t.id)} — ${t.numbers.join(" • ")}</div>`).join("")
-  :translations[lang].noTicket;
-}
-
-buildGrid();
-loadLanguage();
-if(token)enterApp();
+renderNumbers();renderDraft();
+if(token){refreshMe().then(()=>loadWallets()).then(()=>loadGame()).catch(()=>{token="";localStorage.removeItem("mada_token");showApp(false)})}
+setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{})},3000);
 </script>
 </body>
 </html>
