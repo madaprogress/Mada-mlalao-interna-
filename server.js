@@ -195,12 +195,7 @@ async function initDB() {
     CREATE INDEX IF NOT EXISTS game_rounds_table_idx ON game_rounds(table_type, id DESC);
     CREATE INDEX IF NOT EXISTS withdrawals_user_id_idx ON withdrawals(user_id);
   `);
-
-  await pool.query(
-    "INSERT INTO platform_wallet(id, commission_address) VALUES(1, $1) ON CONFLICT(id) DO NOTHING",
-    [OWNER_COMMISSION_ADDRESS]
-  );
-
+  await pool.query("INSERT INTO platform_wallet(id, commission_address) VALUES(1, $1) ON CONFLICT(id) DO NOTHING", [OWNER_COMMISSION_ADDRESS]);
   console.log("MADA MLALAO : PostgreSQL prêt.");
 }
 
@@ -214,11 +209,10 @@ async function createRoundInTx(client, tableType) {
     tCarry += Number(row.tirce_carry || 0);
     await client.query("UPDATE game_rounds SET carryover_claimed=TRUE WHERE id=$1", [row.id]);
   }
-  const created = await client.query(
+  return (await client.query(
     "INSERT INTO game_rounds (table_type,status,closes_at,quinte_pool,tirce_pool) VALUES ($1,'open',NOW()+($4*INTERVAL '1 second'),$2,$3) RETURNING *",
     [tableType, money(qCarry), money(tCarry), ROUND_SECONDS]
-  );
-  return created.rows[0];
+  )).rows[0];
 }
 
 async function ensureAllTables() {
