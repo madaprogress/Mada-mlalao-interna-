@@ -645,4 +645,4 @@ async function startServer() {
   } catch (e) { console.error("ERREUR INITIALISATION POSTGRESQL:", e); process.exit(1); }
 }
 startServer();
-// === FARANY SERVER.JS ===
+// === FARANY SERVER.JS ==
