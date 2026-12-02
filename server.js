@@ -232,7 +232,7 @@ async function ensureAllTables() {
 
 async function finishRound(client, round, tickets, drawn) {
   const quinteWinners = tickets.filter(t => Array.isArray(t.numbers) && t.numbers.length === 5 && t.numbers.map(Number).every(n => drawn.includes(n)));
-  const tirceWinners = tickets.filter(t => Number(t.matched_count) === 3);
+  const tirceWinners = tickets.filter(t => Number(t.matched_count) >= 3 && Number(t.matched_count) < 5);
   const quintePool = Number(round.quinte_pool || 0), tircePool = Number(round.tirce_pool || 0);
   let quintePaid = 0, tircePaid = 0, quinteCarry = 0, tirceCarry = 0;
 
@@ -298,7 +298,10 @@ async function engineStep() {
         const nums = Array.isArray(t.numbers) ? t.numbers.map(Number) : [];
         const matched = nums.filter(n => drawn.includes(n)).length;
         t.matched_count = matched;
-        await client.query("UPDATE lucky_tickets SET matched_count=$1 WHERE id=$2", [matched, t.id]);
+        await client.query(
+          "UPDATE lucky_tickets SET matched_count=$1, status=CASE WHEN $1 >= 3 AND $1 < 5 AND status='pending' THEN 'tirce' ELSE status END WHERE id=$2",
+          [matched, t.id]
+        );
       }
       const hasWinner = tickets.some(t => Array.isArray(t.numbers) && t.numbers.length === 5 && t.numbers.map(Number).every(n => drawn.includes(n)));
       await client.query("UPDATE game_rounds SET drawn_numbers=$1 WHERE id=$2", [JSON.stringify(drawn), round.id]);
