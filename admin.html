@@ -1,92 +1,347 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="mg">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MADA MLALAO — ADMIN</title>
+<title>MADA LUCKY - ADMIN CENTRAL</title>
+
 <style>
-:root{--bg:#0e0911;--panel:#1e1220;--pink:#f04483;--text:#fff;--muted:#c9b8c5;--line:#50334a}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(140deg,#0e0911,#25101f);color:var(--text);font-family:Arial,sans-serif}
-header{padding:16px;text-align:center;background:#190e1b;border-bottom:1px solid var(--line)}
-header h1{margin:0;color:#ff6b9d;letter-spacing:2px;font-size:22px}
-main{max-width:960px;margin:auto;padding:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-input{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #65445c;border-radius:9px;background:#130e16;color:#fff}
-button{border:0;border-radius:9px;padding:11px 15px;background:var(--pink);color:#fff;font-weight:bold;cursor:pointer;margin:4px}
-button.secondary{background:#54304c}
-button.okbtn{background:#1b7a4b}
-button.badbtn{background:#9b1f3f}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
-.card{border:1px solid #68445f;border-radius:12px;padding:14px;margin:10px 0;background:#261628}
-.msg{padding:10px;border-radius:8px;background:#382438;margin:10px 0}
-.ok{color:#8ff0bd}.bad{color:#ff9ba9}.hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px;line-height:1.5}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:bold;background:#49263d}
-.badge.pending{background:#996515;color:#fff}
-.badge.approved{background:#1b7a4b;color:#fff}
-.badge.rejected{background:#8c1d38;color:#fff}
-.proof-img{max-width:100%;max-height:320px;border-radius:8px;border:1px solid #68445f;margin-top:8px;display:block;cursor:pointer}
+:root {
+  --bg:#100b14;
+  --panel:#211526;
+  --pink:#f04483;
+  --text:#fff;
+  --muted:#c9b8c5;
+  --line:#50334a;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:linear-gradient(140deg,#0e0911,#25101f);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:20px;
+  text-align:center;
+  background:#190e1b;
+  border-bottom:1px solid var(--line);
+}
+header h1 {
+  margin:0;
+  color:#ff6b9d;
+  font-size:22px;
+  letter-spacing:2px;
+}
+main {
+  max-width:1000px;
+  margin:auto;
+  padding:14px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  margin:12px 0;
+}
+h2 { color:#ff78a8; }
+input {
+  width:100%;
+  padding:12px;
+  margin:7px 0 12px;
+  border:1px solid #65445c;
+  border-radius:9px;
+  background:#130e16;
+  color:white;
+}
+button {
+  border:0;
+  border-radius:9px;
+  padding:12px 14px;
+  background:var(--pink);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  margin:4px;
+}
+button.secondary { background:#54304c; }
+button.okbtn { background:#1b7a4b; }
+button.badbtn { background:#9b1f3f; }
+button.active { outline:2px solid white; }
+.row { display:flex; gap:8px; flex-wrap:wrap; }
+.row>* { flex:1; min-width:130px; }
+.card {
+  border:1px solid #68445f;
+  border-radius:12px;
+  padding:14px;
+  margin:10px 0;
+  background:#261628;
+  overflow-wrap:anywhere;
+}
+.muted {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+.msg {
+  padding:10px;
+  border-radius:8px;
+  background:#382438;
+  margin:10px 0;
+}
+.ok { color:#8ff0bd; }
+.bad { color:#ff9ba9; }
+.hidden { display:none!important; }
+.badge {
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  background:#49263d;
+}
+.badge.pending { background:#996515; }
+.badge.approved { background:#1b7a4b; }
+.badge.rejected { background:#8c1d38; }
+.proof-img {
+  max-width:100%;
+  max-height:320px;
+  border-radius:8px;
+  margin-top:8px;
+  display:block;
+}
+.local { background:#17452f; }
+.international { background:#243b60; }
+.small { font-size:12px;color:var(--muted); }
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>MADA MLALAO — ESPACE ADMIN</h1>
-  <div class="muted">Fitantanana Dépôt, Retrait, Support &amp; Membres</div>
+  <h1>MADA LUCKY — ADMIN CENTRAL</h1>
+  <div class="muted">Fitantanana LOCAUX sy INTERNATIONAL</div>
 </header>
 
 <main>
-  <div id="msg" class="msg hidden"></div>
 
-  <section class="panel">
-    <label>ADMIN_KEY</label>
-    <input id="adminKey" type="password" placeholder="Ampidiro ny ADMIN_KEY...">
-    <div class="row">
-      <button id="btnDeposits">1. Demandes Dépôt</button>
-      <button id="btnWithdrawals">2. Demandes Retrait</button>
-      <button id="btnSupport">3. Support (Hafatra)</button>
-      <button class="secondary" id="btnMembers">Membres</button>
-      <button class="secondary" id="btnStats">Stats (15%)</button>
-    </div>
-  </section>
+<div id="msg" class="msg hidden"></div>
 
-  <section class="panel">
-    <h2 id="listTitle" style="margin-top:0;color:#ff78a8">Safidio ny lisitra tiana hojerena</h2>
-    <div id="results" class="muted">Ampidiro ny ADMIN_KEY etsy ambony dia tsindrio ny bokotra iray.</div>
-  </section>
+<section class="panel">
+  <h2>Safidio ny sehatra</h2>
+
+  <div class="row">
+    <button id="localBtn" class="local active">
+      🇲🇬 LOCAUX — MGA
+    </button>
+
+    <button id="intlBtn" class="international">
+      🌍 INTERNATIONAL
+    </button>
+  </div>
+
+  <div id="currentMode" class="muted">
+    Sehatra voafidy: LOCAUX
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Fifandraisana amin'ny serveur</h2>
+
+  <label>URL serveur LOCAUX</label>
+  <input id="localUrl" type="url"
+    value="https://mada-lucky-locaux.onrender.com">
+
+  <label>URL serveur INTERNATIONAL</label>
+  <input id="intlUrl" type="url"
+    value="https://mada-mlalao-interna-o1is.onrender.com">
+
+  <label id="keyLabel">ADMIN_KEY LOCAUX</label>
+  <input id="adminKey" type="password"
+    placeholder="Ampidiro ny ADMIN_KEY">
+
+  <button id="saveConfig" class="secondary">
+    Tehirizo ny réglages
+  </button>
+
+  <div class="small">
+    Samy manana ADMIN_KEY azy manokana ny LOCAUX sy INTERNATIONAL.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Fitantanana</h2>
+
+  <div class="row">
+    <button data-type="deposits">1. Dépôts</button>
+    <button data-type="withdrawals">2. Retraits</button>
+    <button data-type="support">3. Support</button>
+    <button data-type="members" class="secondary">Membres</button>
+    <button data-type="stats" class="secondary">Statistiques</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 id="listTitle">Safidio ny lisitra tianao hojerena</h2>
+  <div id="results" class="muted">
+    Ampidiro ny ADMIN_KEY ary safidio ny fitantanana.
+  </div>
+</section>
+
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
-$("adminKey").value = sessionStorage.getItem("mada_admin_key") || "";
-$("adminKey").oninput = () => sessionStorage.setItem("mada_admin_key", $("adminKey").value.trim());
 
-const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let mode = "local";
 
-function showMsg(t, ok = false) {
-  $("msg").textContent = t;
-  $("msg").className = "msg " + (ok ? "ok" : "bad");
+const config = {
+  local: {
+    url: "https://mada-lucky-locaux.onrender.com",
+    key: ""
+  },
+  intl: {
+    url: "https://mada-mlalao-interna-o1is.onrender.com",
+    key: ""
+  }
+};
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("mada_admin_central") || "{}"
+  );
+
+  if (saved.local) Object.assign(config.local, saved.local);
+  if (saved.intl) Object.assign(config.intl, saved.intl);
+} catch(e) {}
+
+$("localUrl").value = config.local.url;
+$("intlUrl").value = config.intl.url;
+
+function showMsg(message, success=false) {
+  $("msg").textContent = message;
+  $("msg").className = "msg " + (success ? "ok" : "bad");
   $("msg").classList.remove("hidden");
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function saveConfig() {
+  config.local.url = $("localUrl").value.trim().replace(/\/+$/, "");
+  config.intl.url = $("intlUrl").value.trim().replace(/\/+$/, "");
+  config[mode].key = $("adminKey").value.trim();
+
+  localStorage.setItem(
+    "mada_admin_central",
+    JSON.stringify(config)
+  );
+
+  showMsg("Voatahiry ny réglages.", true);
+}
+
+function switchMode(next) {
+  config[mode].key = $("adminKey").value.trim();
+
+  mode = next;
+
+  $("localBtn").classList.toggle("active", mode === "local");
+  $("intlBtn").classList.toggle("active", mode === "intl");
+
+  $("currentMode").textContent =
+    mode === "local"
+      ? "Sehatra voafidy: LOCAUX — MGA 🇲🇬"
+      : "Sehatra voafidy: INTERNATIONAL 🌍";
+
+  $("keyLabel").textContent =
+    mode === "local"
+      ? "ADMIN_KEY LOCAUX"
+      : "ADMIN_KEY INTERNATIONAL";
+
+  $("adminKey").value = config[mode].key || "";
+
+  $("listTitle").textContent = "Safidio ny lisitra tianao hojerena";
+  $("results").textContent =
+    "Ampidiro ny ADMIN_KEY ary safidio ny fitantanana.";
+
+  $("msg").classList.add("hidden");
+}
+
+function baseUrl() {
+  return config[mode].url.trim().replace(/\/+$/, "");
+}
+
+function money(value) {
+  const amount = Number(value || 0);
+
+  if (mode === "local") {
+    return amount.toLocaleString("fr-FR") + " MGA";
+  }
+
+  return "$" + amount.toFixed(2);
 }
 
 function badge(status) {
   const s = String(status || "pending");
-  const label = s === "pending" ? "EN VÉRIFICATION" : s.toUpperCase();
+  const label = s === "pending" ? "EN ATTENTE" : s.toUpperCase();
+
   return `<span class="badge ${esc(s)}">${esc(label)}</span>`;
 }
 
 function renderProof(proof) {
   const p = String(proof || "").trim();
-  if (!p) return `<div class="muted">Tsy misy capture d'écran.</div>`;
-  if (p.startsWith("data:image/")) {
-    return `<div class="muted" style="margin-top:6px"><b>Capture d'écran:</b><img class="proof-img" src="${esc(p)}" onclick="window.open(this.src,'_blank')"></div>`;
+
+  if (!p) {
+    return `<div class="muted">Tsy misy porofo.</div>`;
   }
+
+  if (p.startsWith("data:image/") || /^https?:\/\//i.test(p)) {
+    return `<div class="muted">
+      <b>Porofo:</b>
+      <img class="proof-img" src="${esc(p)}"
+        onclick="window.open(this.src,'_blank')">
+    </div>`;
+  }
+
   return `<div class="muted"><b>Porofo:</b> ${esc(p)}</div>`;
 }
 
-async function loadAdmin(type) {
+async function api(path, options={}) {
   const key = $("adminKey").value.trim();
-  if (!key) return showMsg("Ampidiro aloha ny ADMIN_KEY.");
+
+  if (!key) throw new Error("Ampidiro aloha ny ADMIN_KEY.");
+  if (!baseUrl()) throw new Error("Tsy misy URL serveur.");
+
+  const headers = {
+    "x-admin-key": key,
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(baseUrl() + path, {
+    ...options,
+    headers
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Nisy olana tamin'ny serveur.");
+  }
+
+  return data;
+}
+
+async function loadAdmin(type) {
+  saveConfig();
+
   const routes = {
     deposits: "/api/admin/deposits",
     withdrawals: "/api/admin/withdrawals",
@@ -94,116 +349,210 @@ async function loadAdmin(type) {
     members: "/api/admin/members",
     stats: "/api/admin/stats"
   };
+
   const titles = {
-    deposits: "1. Demandes de Dépôt",
-    withdrawals: "2. Demandes de Retrait",
-    support: "3. Messages Support",
+    deposits: "Demandes de Dépôt",
+    withdrawals: "Demandes de Retrait",
+    support: "Messages Support",
     members: "Lisitry ny Membres",
-    stats: "Statistiques & Commission 15%"
+    stats: "Statistiques"
   };
-  $("listTitle").textContent = titles[type];
+
+  $("listTitle").textContent =
+    (mode === "local" ? "🇲🇬 LOCAUX — " : "🌍 INTERNATIONAL — ")
+    + titles[type];
+
+  $("results").textContent = "Miandry valin'ny serveur...";
 
   try {
-    const r = await fetch(routes[type], { headers: { "x-admin-key": key } });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.message || "ADMIN_KEY diso");
+    const d = await api(routes[type]);
 
     if (type === "stats") {
       $("results").innerHTML = `
         <div class="card">
-          <div><b>Isan'ny Membres:</b> ${d.users}</div>
-          <div><b>Dépôts en attente:</b> ${d.pendingDeposits}</div>
-          <div><b>Commission 15% totale:</b> <span style="color:#8ff0bd;font-weight:bold">$${Number(d.commissionBalance || 0).toFixed(2)}</span></div>
-          <div><b>Adresse Commission:</b> ${esc(d.commissionAddress)}</div>
+          <div><b>Isan'ny Membres:</b> ${esc(d.users)}</div>
+          <div><b>Dépôts en attente:</b> ${esc(d.pendingDeposits)}</div>
+          <div><b>Commission:</b>
+            <b class="ok">${money(d.commissionBalance)}</b>
+          </div>
+          ${mode === "intl" && d.commissionAddress
+            ? `<div><b>Adresse Commission:</b>
+                ${esc(d.commissionAddress)}</div>`
+            : ""}
         </div>`;
       return;
     }
 
-    const items = d.deposits || d.withdrawals || d.support || d.members || [];
-    if (!items.length) { $("results").innerHTML = "Tsy misy zavatra eto amin'izao."; return; }
+    const items =
+      d.deposits || d.withdrawals || d.support || d.members || [];
+
+    if (!Array.isArray(items) || !items.length) {
+      $("results").textContent = "Tsy misy angona hita.";
+      return;
+    }
 
     $("results").innerHTML = items.map(x => {
+
       if (type === "deposits") {
-        const btns = x.status === "pending"
-          ? `<div style="margin-top:10px"><button class="okbtn" data-act="approve" data-type="deposit" data-id="${x.id}" data-amt="${esc(x.amount)}" data-cur="${esc(x.currency)}">Approuver</button><button class="badbtn" data-act="reject" data-type="deposit" data-id="${x.id}">Refuser</button></div>` : "";
+        const buttons = x.status === "pending"
+          ? `<div>
+              <button class="okbtn" data-act="approve"
+                data-type="deposit" data-id="${esc(x.id)}"
+                data-amt="${esc(x.amount)}"
+                data-cur="${esc(x.currency)}">
+                Approuver
+              </button>
+              <button class="badbtn" data-act="reject"
+                data-type="deposit" data-id="${esc(x.id)}">
+                Refuser
+              </button>
+            </div>` : "";
+
         return `<div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b>Dépôt #${x.id} — ${esc(x.amount)} ${esc(x.currency)}</b>${badge(x.status)}</div>
+          <b>Dépôt #${esc(x.id)} — ${money(x.amount)}</b>
+          ${badge(x.status)}
           <div class="muted">
-            <b>ID Membre:</b> #${x.user_id} (${esc(x.user_address || "")}) — ${esc(x.nom)} (${esc(x.numero)})<br>
-            <b>Méthode / Adresse:</b> ${esc(x.method)}<br>
-            <b>Référence:</b> ${esc(x.reference)}<br>
-            <b>Date:</b> ${esc(x.date || x.created_at)}
+            ID Membre: #${esc(x.user_id)}<br>
+            ${esc(x.nom)} — ${esc(x.numero)}<br>
+            Méthode: ${esc(x.method)}<br>
+            Référence: ${esc(x.reference)}<br>
+            Date: ${esc(x.date || x.created_at)}
           </div>
           ${renderProof(x.proof)}
-          ${btns}
+          ${buttons}
         </div>`;
       }
 
       if (type === "withdrawals") {
-        const btns = x.status === "pending"
-          ? `<div style="margin-top:10px"><button class="okbtn" data-act="approve" data-type="withdrawal" data-id="${x.id}">Approuver</button><button class="badbtn" data-act="reject" data-type="withdrawal" data-id="${x.id}">Refuser</button></div>` : "";
+        const buttons = x.status === "pending"
+          ? `<div>
+              <button class="okbtn" data-act="approve"
+                data-type="withdrawal" data-id="${esc(x.id)}">
+                Approuver
+              </button>
+              <button class="badbtn" data-act="reject"
+                data-type="withdrawal" data-id="${esc(x.id)}">
+                Refuser
+              </button>
+            </div>` : "";
+
         return `<div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b>Retrait #${x.id} — $${Number(x.amount).toFixed(2)} (Net: $${Number(x.payout).toFixed(2)})</b>${badge(x.status)}</div>
+          <b>Retrait #${esc(x.id)} — ${money(x.amount)}</b>
+          ${badge(x.status)}
           <div class="muted">
-            <b>ID Membre:</b> #${x.user_id} (${esc(x.user_address || "")}) — ${esc(x.nom)} (${esc(x.numero)})<br>
-            <b>Adresse principal:</b> ${esc(x.principal_wallet || "0xbd4BE1af86833C6fbF5dDfB303591bb3797eBCBA")}<br>
-            <b>Fomba handraisana:</b> ${esc(x.method)}<br>
-            <b>Numéro / Adresse manokana:</b> <b style="color:#ffd2e4">${esc(x.destination)}</b><br>
-            <b>Frais 5%:</b> $${Number(x.fee).toFixed(2)} | <b>Date:</b> ${esc(x.created_at)}
+            ID Membre: #${esc(x.user_id)}<br>
+            ${esc(x.nom)} — ${esc(x.numero)}<br>
+            Méthode: ${esc(x.method)}<br>
+            Destination: ${esc(x.destination)}<br>
+            Frais: ${money(x.fee)}<br>
+            Net à payer: ${money(x.payout)}<br>
+            Date: ${esc(x.created_at)}
           </div>
-          ${btns}
+          ${buttons}
         </div>`;
       }
 
       if (type === "support") {
         return `<div class="card">
-          <b>${esc(x.nom)}</b> — ID #${x.user_id} (${esc(x.user_address || "")}) | Tel: ${esc(x.numero)}
-          <div style="margin:8px 0;white-space:pre-wrap">${esc(x.message)}</div>
+          <b>${esc(x.nom)}</b> — ID #${esc(x.user_id)}
+          <div class="muted">Tel: ${esc(x.numero)}</div>
+          <div style="white-space:pre-wrap;margin:8px 0">
+            ${esc(x.message)}
+          </div>
           <div class="muted">${esc(x.date || x.created_at)}</div>
         </div>`;
       }
 
       return `<div class="card">
-        <b>#${x.id} — ${esc(x.nom)}</b> (@${esc(x.username)})<br>
-        <div class="muted">Portefeuille: ${esc(x.address)} | Tel: ${esc(x.numero)} | Pays: ${esc(x.pays)} | Solde: <b style="color:#8ff0bd">$${Number(x.balance || 0).toFixed(2)}</b></div>
+        <b>#${esc(x.id)} — ${esc(x.nom)}</b>
+        (@${esc(x.username)})
+        <div class="muted">
+          Portefeuille: ${esc(x.address)}<br>
+          Tel: ${esc(x.numero)}<br>
+          Pays: ${esc(x.pays)}<br>
+          Solde: <b class="ok">${money(x.balance)}</b>
+        </div>
       </div>`;
+
     }).join("");
 
-    $("results").querySelectorAll("[data-act]").forEach(b => {
-      b.onclick = async () => {
-        const t = b.dataset.type, id = Number(b.dataset.id), action = b.dataset.act;
-        let convertedUSD;
-        if (t === "deposit" && action === "approve") {
-          const defVal = b.dataset.cur === "USD" ? b.dataset.amt : "";
-          const v = prompt("Montant USD hampidirina amin'ny solde-n'ny membre :", defVal);
-          if (v === null) return;
-          convertedUSD = Number(v);
-          if (!Number.isFinite(convertedUSD) || convertedUSD <= 0) return showMsg("Ampidiro ny vola USD marina (> 0).");
-        }
-        try {
-          const res = await fetch("/api/admin/validate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-admin-key": key },
-            body: JSON.stringify({ type: t, id, action, convertedUSD })
-          });
-          const out = await res.json();
-          if (!res.ok) throw new Error(out.message || "Erreur");
-          showMsg(out.message, true);
-          loadAdmin(type);
-        } catch (e) { showMsg(e.message); }
-      };
+    $("results").querySelectorAll("[data-act]").forEach(button => {
+      button.onclick = () => validateItem(button, type);
     });
-  } catch (e) {
-    showMsg(e.message);
+
+  } catch(error) {
+    $("results").textContent = "";
+    showMsg(error.message);
   }
 }
 
-$("btnDeposits").onclick = () => loadAdmin("deposits");
-$("btnWithdrawals").onclick = () => loadAdmin("withdrawals");
-$("btnSupport").onclick = () => loadAdmin("support");
-$("btnMembers").onclick = () => loadAdmin("members");
-$("btnStats").onclick = () => loadAdmin("stats");
+async function validateItem(button, listType) {
+  const type = button.dataset.type;
+  const id = Number(button.dataset.id);
+  const action = button.dataset.act;
+
+  if (!confirm(
+    (action === "approve" ? "Hanaiky" : "Handà")
+    + " ity demande ity ve ianao?"
+  )) return;
+
+  const payload = { type, id, action };
+
+  // INTERNATIONAL ihany no mampiasa convertedUSD
+  if (
+    mode === "intl" &&
+    type === "deposit" &&
+    action === "approve"
+  ) {
+    const defaultValue =
+      button.dataset.cur === "USD" ? button.dataset.amt : "";
+
+    const value = prompt(
+      "Montant USD hampidirina amin'ny solde:",
+      defaultValue
+    );
+
+    if (value === null) return;
+
+    const convertedUSD = Number(value);
+
+    if (!Number.isFinite(convertedUSD) || convertedUSD <= 0) {
+      return showMsg("Ampidiro ny vola USD marina.");
+    }
+
+    payload.convertedUSD = convertedUSD;
+  }
+
+  try {
+    const result = await api("/api/admin/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    showMsg(result.message || "Vita ny fangatahana.", true);
+    await loadAdmin(listType);
+
+  } catch(error) {
+    showMsg(error.message);
+  }
+}
+
+$("localBtn").onclick = () => switchMode("local");
+$("intlBtn").onclick = () => switchMode("intl");
+
+$("saveConfig").onclick = saveConfig;
+
+document.querySelectorAll("[data-type]").forEach(button => {
+  button.onclick = () => loadAdmin(button.dataset.type);
+});
+
+$("adminKey").addEventListener("input", () => {
+  config[mode].key = $("adminKey").value.trim();
+});
+
+switchMode("local");
 </script>
+
 </body>
 </html>
-<!-- === FARANY ADMIN.HTML === -->
