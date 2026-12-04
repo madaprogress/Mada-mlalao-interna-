@@ -13,7 +13,8 @@ const ADMIN_KEY = process.env.ADMIN_KEY;
 if (!DATABASE_URL) { console.error("DATABASE_URL manquant."); process.exit(1); }
 if (!JWT_SECRET || JWT_SECRET.length < 32) { console.error("JWT_SECRET >= 32 caractères."); process.exit(1); }
 app.use(express.json({ limit: "2mb" }));
-app.use(express.static(path.join(__dirname), { maxAge: "1d", etag: true, lastModified: true }));
+// ✅ VAOVAO - TSY CACHE INTSONY - Isaky ny sokafana dia VAOVAO no alaina - Tsy mitazona TALOHA 1 andro
+app.use(express.static(path.join(__dirname), { maxAge: 0, etag: false, lastModified: false, setHeaders: (res) => { res.set("Cache-Control", "no-store, no-cache, must-revalidate"); res.set("Pragma", "no-cache"); res.set("Expires", "0"); } }));
 const useSSL = DATABASE_URL.includes("render.com") || DATABASE_URL.includes("sslmode=require");
 const pool = new Pool({ connectionString: DATABASE_URL, ssl: useSSL ? { rejectUnauthorized: false } : undefined });
 const COMMISSION_RATE = 0.20;
@@ -547,14 +548,14 @@ app.post("/api/admin/validate", isAdmin, async (req, res) => {
 });
 function sendAdminFile(res, preferred){
   const p1 = path.join(__dirname, preferred);
-  if(fs.existsSync(p1)) return res.sendFile(p1);
+  if(fs.existsSync(p1)) { res.set("Cache-Control", "no-store, no-cache, must-revalidate"); return res.sendFile(p1); }
   const p2 = path.join(__dirname, "admin.html");
-  if(fs.existsSync(p2)) return res.sendFile(p2);
+  if(fs.existsSync(p2)) { res.set("Cache-Control", "no-store, no-cache, must-revalidate"); return res.sendFile(p2); }
   const p3 = path.join(__dirname, "admin-central.html");
-  if(fs.existsSync(p3)) return res.sendFile(p3);
+  if(fs.existsSync(p3)) { res.set("Cache-Control", "no-store, no-cache, must-revalidate"); return res.sendFile(p3); }
   return res.status(404).send("Admin tsy hita - Upload admin.html na admin-central.html");
 }
-app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/", (req, res) => { res.set("Cache-Control", "no-store, no-cache, must-revalidate"); res.set("Pragma", "no-cache"); res.set("Expires", "0"); res.sendFile(path.join(__dirname, "index.html")); });
 app.get("/admin", (req, res) => sendAdminFile(res, "admin.html"));
 app.get("/admin.html", (req, res) => sendAdminFile(res, "admin.html"));
 app.get("/admin-central", (req, res) => sendAdminFile(res, "admin-central.html"));
