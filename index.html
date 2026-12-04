@@ -135,5 +135,19 @@ renderNumbers();renderDraft();renderLobby();
 if(token){refreshMe().then(()=>loadWallets()).then(()=>loadGame()).catch(()=>{token="";localStorage.removeItem("mada_token");showApp(false);});}
 setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{});},2000);
 </script>
+  <script>
+// PATCH - Afenina ny FOND COMMUN + Mpametraka Mise - Soloy Mon Compte -> Kaontiko
+setInterval(function(){
+  document.querySelectorAll("button").forEach(function(b){ if(b.textContent.trim()==="Mon Compte") b.textContent="Kaontiko"; });
+  document.querySelectorAll("div,p,span,b").forEach(function(el){
+    var t = el.textContent || "";
+    if(t.indexOf("FOND COMMUN")!==-1 || t.indexOf("Mpametraka Mise")!==-1 || t.indexOf("Membre rehetra")!==-1){
+      // Fafao ny bloc ray aman-dreny akaiky indrindra
+      var p = el.closest("div");
+      if(p) p.style.display="none";
+    }
+  });
+}, 500);
+</script>
 </body>
 </html>
