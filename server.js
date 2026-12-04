@@ -13,7 +13,6 @@ const ADMIN_KEY = process.env.ADMIN_KEY;
 if (!DATABASE_URL) { console.error("DATABASE_URL manquant."); process.exit(1); }
 if (!JWT_SECRET || JWT_SECRET.length < 32) { console.error("JWT_SECRET >= 32 caractères."); process.exit(1); }
 app.use(express.json({ limit: "2mb" }));
-// ✅ VAOVAO - TSY CACHE INTSONY - Isaky ny sokafana dia VAOVAO no alaina - Tsy mitazona TALOHA 1 andro
 app.use(express.static(path.join(__dirname), { maxAge: 0, etag: false, lastModified: false, setHeaders: (res) => { res.set("Cache-Control", "no-store, no-cache, must-revalidate"); res.set("Pragma", "no-cache"); res.set("Expires", "0"); } }));
 const useSSL = DATABASE_URL.includes("render.com") || DATABASE_URL.includes("sslmode=require");
 const pool = new Pool({ connectionString: DATABASE_URL, ssl: useSSL ? { rejectUnauthorized: false } : undefined });
@@ -465,10 +464,14 @@ app.get("/api/lucky/state", auth, async (req, res) => {
         if (tbl === activeTable) selectedRound = r;
       }
     }
-    if (!selectedRound) return res.json({ table: activeTable, tables, round: null, drawnNumbers: [], tickets: [] });
+    if (!selectedRound) return res.json({ table: activeTable, tables, round: null, drawnNumbers: [], tickets: [], bettors: [], bettorsCount: 0 });
     const t = await pool.query("SELECT id,numbers,category,stake,matched_count,status,prize FROM lucky_tickets WHERE round_id=$1 AND user_id=$2 ORDER BY id", [selectedRound.id, req.user.id]);
+    // ✅ VAOVAO - ITO IHANY NO NOVAINA - Manisa ny membre rehetra nametraka mise @ ity round ity - Ho an'ny avatar Lotto90
+    const bettorsQ = await pool.query("SELECT u.username, u.nom, COUNT(l.id) AS tickets FROM lucky_tickets l JOIN users u ON u.id=l.user_id WHERE l.round_id=$1 GROUP BY u.id, u.username, u.nom ORDER BY tickets DESC LIMIT 20", [selectedRound.id]);
+    const bettors = bettorsQ.rows.map(r => ({ name: r.username || r.nom || "Membre", initial: String(r.username || r.nom || "M").slice(0,1).toUpperCase(), tickets: Number(r.tickets || 0) }));
+    const bettorsCount = bettorsQ.rows.length;
     res.json({
-      table: activeTable, tables,
+      table: activeTable, tables, bettors, bettorsCount,
       round: { id: selectedRound.id, table: activeTable, status: selectedRound.status, closesAt: selectedRound.closes_at, drawnNumbers: selectedRound.drawn_numbers || [], winnerTicketId: selectedRound.winner_ticket_id, prize: Number(selectedRound.prize || 0), totalStake: Number(selectedRound.total_stake || 0) },
       drawnNumbers: selectedRound.drawn_numbers || [],
       tickets: t.rows.map(x => ({ ...x, stake: Number(x.stake || 0), prize: Number(x.prize || 0) }))
