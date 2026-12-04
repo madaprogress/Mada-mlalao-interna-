@@ -47,7 +47,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
 <img src="hero.jpg" class="hero-banner" alt="MADA MLALAO - LUCKY" onerror="this.style.display='none'">
 <div id="tableLobby"><h2>Safidio ny Table LUCKY</h2><p class="muted">Tsindrio ny JOUER amin'ny table tianao hilalaovana.</p><div id="tableCards"></div></div>
 <div id="tablePlay" class="hidden"><div class="row" style="align-items:center"><h2 id="playTitle" style="margin:0">LUCKY</h2><button id="backTablesBtn" class="secondary" style="flex:0 0 auto" type="button">← Tables</button></div>
-<div class="draw-bar"><div id="lastBall" class="ball-big">?</div><div id="drawnBalls" class="ball-list"></div></div><div id="drawMeta" class="muted" style="text-align:center;margin-bottom:10px">Tirés: 0/30 | Restants: 30</div><div id="roundWinner" class="msg ok hidden"></div>
+<div class="draw-bar"><div id="lastBall" class="ball-big">?</div><div id="drawnBalls" class="ball-list"></div></div><div id="drawMeta" class="muted" style="text-align:center;margin-bottom:10px">Tirés: 0/30 | Restants: 30</div>
+<div class="panel" style="margin:10px 0;"><div id="bettorsArea" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0;"></div><div id="bettorsCount" class="muted" style="text-align:center;margin-top:6px;">👥 Mpametraka Mise - 0</div></div>
+<div id="roundWinner" class="msg ok hidden"></div>
 <div id="myTicketsArea"></div>
 <div id="waitBox" class="wait-box hidden"><div style="font-size:28px;margin-bottom:8px">⏳</div><div>Mandeha ny tirage. Miandrasa mandra-pahatapitry ny fihodinana.</div></div>
 <div id="betBox"><p class="muted">Misafidiana isa 5 samihafa (1–30). Ticket 2 farafahakeliny ary 5 farafahabetsany.</p><div class="row"><div><label>Isa voafidy</label><div id="selectionCount" class="balance">0 / 5</div></div></div><div id="numberGrid" class="numbers"></div><button id="addTicketBtn" type="button">+ ADD TICKET</button><div id="draftTickets"></div><div class="row"><button id="clearDraftBtn" class="secondary" type="button">Fafao</button><button id="enterGameBtn" disabled type="button">ACCEPTER ET JOUER</button></div></div></div>
@@ -117,7 +119,14 @@ function renderDraft(){const p={PETIT:1.5,MOYEN:500,VIP:1000,"VIP-OR":5000};$("d
 $("addTicketBtn").onclick=()=>{if(!activeTable)return;if(selected.length!==5)return message("5 numbers required.");if(draft.length>=5)return message("Max 5 tickets.");draft.push({category:activeTable,numbers:[...selected].sort((a,b)=>a-b)});selected=[];renderNumbers();renderDraft();};
 $("clearDraftBtn").onclick=()=>{draft=[];selected=[];renderNumbers();renderDraft();};
 $("enterGameBtn").onclick=async()=>{try{const d=await api("/api/lucky/enter",{method:"POST",body:JSON.stringify({table:activeTable,tickets:draft})});draft=[];renderDraft();await refreshMe();await loadGame();message(d.message+" ("+moneyFmt(d.charged)+")",true);}catch(e){message(e.message);}};
-async function loadGame(){try{const d=await api("/api/lucky/state?table="+encodeURIComponent(activeTable||"PETIT"));tablesCache=d.tables||[];if(!lobbyBuilt) renderLobby(); else updateLobbyValues();if(!activeTable||!d.round){roundOpen=false;updatePlayBtn();return;}const r=d.round,rem=r.status==="open"?Math.max(0,Math.ceil((new Date(r.closesAt)-Date.now())/1000)):0;roundOpen=r.status==="open"&&rem>0;updatePlayBtn();const drawn=(r.drawnNumbers||[]).map(Number);$("lastBall").textContent=drawn.length?drawn[drawn.length-1]:"?";const db=$("drawnBalls");const dbHtml=drawn.map(n=>`<span class="ball drawn">${n}</span>`).join("");if(db.innerHTML!==dbHtml)db.innerHTML=dbHtml;$("drawMeta").textContent=`Manche #${r.id} | Tirés: ${drawn.length}/30 | Restants: ${30-drawn.length}`+(r.status==="open"?` | ⏳ ${rem}s`:"");$("waitBox").classList.toggle("hidden",r.status!=="drawing");$("betBox").classList.toggle("hidden",!roundOpen);if(r.status==="finished"){$("roundWinner").classList.remove("hidden");$("roundWinner").textContent=r.winnerTicketId?`🏆 Ticket #${r.winnerTicketId} — Loka ${moneyFmt(r.prize)}`:"✅ Tapitra ny tirage.";if(lastFin!==r.id){lastFin=r.id;refreshMe().catch(()=>{});}}else{$("roundWinner").classList.add("hidden");}
+function renderBettors(d){
+  var bArea=$("bettorsArea"), bCount=$("bettorsCount"); if(!bArea) return;
+  var list=d.bettors||[];
+  var colors=["#e83d7b","#f39c12","#1b7a4b","#3b82f6","#8b5cf6","#ef4444"];
+  bArea.innerHTML=list.map(function(b){ var c=colors[(String(b.initial||"M").charCodeAt(0))%colors.length]; return '<div style="text-align:center;min-width:52px;"><div style="width:44px;height:44px;border-radius:50%;background:'+c+';display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;position:relative;margin:auto;">'+esc(b.initial)+'<span style="position:absolute;top:-4px;right:-4px;background:#22c55e;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 3px;">'+b.tickets+'</span></div><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52px;">'+esc(b.name)+'</div></div>'; }).join("")||'<div class="muted">Tsy mbola misy nametraka mise.</div>';
+  if(bCount) bCount.textContent="👥 Mpametraka Mise - "+(d.bettorsCount||0);
+}
+async function loadGame(){try{const d=await api("/api/lucky/state?table="+encodeURIComponent(activeTable||"PETIT"));tablesCache=d.tables||[];if(!lobbyBuilt) renderLobby(); else updateLobbyValues();renderBettors(d);if(!activeTable||!d.round){roundOpen=false;updatePlayBtn();return;}const r=d.round,rem=r.status==="open"?Math.max(0,Math.ceil((new Date(r.closesAt)-Date.now())/1000)):0;roundOpen=r.status==="open"&&rem>0;updatePlayBtn();const drawn=(r.drawnNumbers||[]).map(Number);$("lastBall").textContent=drawn.length?drawn[drawn.length-1]:"?";const db=$("drawnBalls");const dbHtml=drawn.map(n=>`<span class="ball drawn">${n}</span>`).join("");if(db.innerHTML!==dbHtml)db.innerHTML=dbHtml;$("drawMeta").textContent=`Manche #${r.id} | Tirés: ${drawn.length}/30 | Restants: ${30-drawn.length}`+(r.status==="open"?` | ⏳ ${rem}s`:"");$("waitBox").classList.toggle("hidden",r.status!=="drawing");$("betBox").classList.toggle("hidden",!roundOpen);if(r.status==="finished"){$("roundWinner").classList.remove("hidden");$("roundWinner").textContent=r.winnerTicketId?`🏆 Ticket #${r.winnerTicketId} — Loka ${moneyFmt(r.prize)}`:"✅ Tapitra ny tirage.";if(lastFin!==r.id){lastFin=r.id;refreshMe().catch(()=>{});}}else{$("roundWinner").classList.add("hidden");}
 const mt=$("myTicketsArea");const mtHtml=(d.tickets||[]).map(x=>{const nums=(Array.isArray(x.numbers)?x.numbers:[]).map(Number);const balls=nums.map(n=>`<span class="ball ${drawn.includes(n)?"hit":""}">${n}</span>`).join(" ");const prize=Number(x.prize)>0?` <b style="color:#8ff0bd">+${moneyFmt(x.prize)}</b>`:"";return `<div class="ticket"><div class="muted" style="margin-bottom:6px">Ticket #${x.id} — ${x.matched_count||0}/5 (${esc(x.status)})${prize}</div><div>${balls}</div></div>`;}).join("");if(mt.innerHTML!==mtHtml)mt.innerHTML=mtHtml;}catch(e){$("drawMeta").textContent=e.message;}}
 async function loadWallets(){try{const d=await api("/api/wallets");wallets=(d.wallets||[]).map(w=>({id:w.id,network:w.network,currency:"MGA",address:w.address}));$("wallet").innerHTML=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.network)} (MGA)</option>`).join("");showWalletAddress();}catch(e){}}
 function showWalletAddress(){const w=wallets.find(x=>x.id===$("wallet").value);if(!w){$("walletAddress").textContent="...";return;}const m=String(w.address||"").match(/0\d{9}/);lastWalletNumber=m?m[0]:String(w.address||"");$("walletAddress").textContent=w.network+"\n"+w.address+"\nID: "+(me?.address||"");}
@@ -134,20 +143,6 @@ try{$("langTop").onchange=e=>{lang=e.target.value;localStorage.setItem("mada_lan
 renderNumbers();renderDraft();renderLobby();
 if(token){refreshMe().then(()=>loadWallets()).then(()=>loadGame()).catch(()=>{token="";localStorage.removeItem("mada_token");showApp(false);});}
 setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{});},2000);
-</script>
-  <script>
-// PATCH - Afenina ny FOND COMMUN + Mpametraka Mise - Soloy Mon Compte -> Kaontiko
-setInterval(function(){
-  document.querySelectorAll("button").forEach(function(b){ if(b.textContent.trim()==="Mon Compte") b.textContent="Kaontiko"; });
-  document.querySelectorAll("div,p,span,b").forEach(function(el){
-    var t = el.textContent || "";
-    if(t.indexOf("FOND COMMUN")!==-1 || t.indexOf("Mpametraka Mise")!==-1 || t.indexOf("Membre rehetra")!==-1){
-      // Fafao ny bloc ray aman-dreny akaiky indrindra
-      var p = el.closest("div");
-      if(p) p.style.display="none";
-    }
-  });
-}, 500);
 </script>
 </body>
 </html>
