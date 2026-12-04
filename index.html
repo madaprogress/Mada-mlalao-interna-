@@ -29,67 +29,17 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
 .copy-row{display:flex;gap:8px;align-items:center}.copy-row .msg,.copy-row .ro{flex:1}.copy-btn{flex:0 0 auto;white-space:nowrap;padding:12px 14px}
 .num-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#170f1b;border:1px solid #50334a;border-radius:10px;padding:10px;margin:6px 0}.num-row b{font-size:15px}
 @media(min-width:650px){.numbers{grid-template-columns:repeat(10,1fr)}}
+ 
+/* Affichage des joueurs et des gagnants */
+ .bettor-circle{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:auto;font-size:18px;font-weight:bold;border:3px solid #8c597d;position:relative;transition:.3s}
+.bettor-circle.tierce{border:4px solid #22c55e;background:#14532d!important;box-shadow:0 0 12px #22c55e}
+.bettor-circle.quinte{border:4px solid #ef4444;background:#7f1d1d!important;box-shadow:0 0 14px #ef4444}
+#winAlerts{text-align:center;font-weight:bold;font-size:15px}
+.win-tierce{color:#8ff0bd;border:2px solid #22c55e;background:#123c29}
+.win-quinte{color:#ff9ba9;border:2px solid #ef4444;background:#4a1420}
+.bettor-name{font-size:12px;margin-top:5px;max-width:85px;overflow-wrap:anywhere;text-align:center}
+.bettor-stake{color:#ffd2e4;font-size:11px;margin-top:3px;text-align:center}
 </style>
- 
-.bettor-circle {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: auto;
-  font-size: 18px;
-  font-weight: bold;
-  border: 3px solid #8c597d;
-  transition: .3s;
-}
-
-.bettor-circle.tierce {
-  border: 4px solid #22c55e;
-  background: #14532d !important;
-  box-shadow: 0 0 12px #22c55e;
-}
-
-.bettor-circle.quinte {
-  border: 4px solid #ef4444;
-  background: #7f1d1d !important;
-  box-shadow: 0 0 14px #ef4444;
-}
-
-#winAlerts {
-  text-align: center;
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.win-tierce {
-  color: #8ff0bd;
-  border: 2px solid #22c55e;
-  background: #123c29;
-}
-
-.win-quinte {
-  color: #ff9ba9;
-  border: 2px solid #ef4444;
-  background: #4a1420;
-}
-
-.bettor-name {
-  font-size: 12px;
-  margin-top: 5px;
-  max-width: 85px;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
-.bettor-stake {
-  color: #ffd2e4;
-  font-size: 11px;
-  margin-top: 3px;
-  text-align: center;
-}
- 
 </head>
 <body>
 <header><h1>MADA MLALAO</h1><div class="top-bar"><span class="muted">LUCKY • PETIT • MOYEN • VIP</span><select id="langTop"><option value="mg">Malagasy</option><option value="fr">Français</option><option value="en">English</option></select></div></header>
@@ -108,7 +58,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
 <div id="tableLobby"><h2>Safidio ny Table LUCKY</h2><p class="muted">Tsindrio ny JOUER amin'ny table tianao hilalaovana.</p><div id="tableCards"></div></div>
 <div id="tablePlay" class="hidden"><div class="row" style="align-items:center"><h2 id="playTitle" style="margin:0">LUCKY</h2><button id="backTablesBtn" class="secondary" style="flex:0 0 auto" type="button">← Tables</button></div>
 <div class="draw-bar"><div id="lastBall" class="ball-big">?</div><div id="drawnBalls" class="ball-list"></div></div><div id="drawMeta" class="muted" style="text-align:center;margin-bottom:10px">Tirés: 0/30 | Restants: 30</div>
-<div class="panel" style="margin:10px 0;"><div id="bettorsArea" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0;"></div><div id="bettorsCount" class="muted" style="text-align:center;margin-top:6px;">👥 Mpametraka Mise - 0</div></div>
+<div class="panel" style="margin:10px 0;"><div id="bettorsArea" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0;"></div><div id="bettorsCount" class="muted" style="text-align:center;margin-top:6px;">👥 Mpametraka Mise - 0</div><div id="winAlerts" class="msg hidden"></div></div>
 <div id="roundWinner" class="msg ok hidden"></div>
 <div id="myTicketsArea"></div>
 <div id="waitBox" class="wait-box hidden"><div style="font-size:28px;margin-bottom:8px">⏳</div><div>Mandeha ny tirage. Miandrasa mandra-pahatapitry ny fihodinana.</div></div>
@@ -159,7 +109,8 @@ $("backTablesBtn").onclick=()=>{activeTable=null;$("tablePlay").classList.add("h
 function renderLobby(){
   if(lobbyBuilt && document.querySelectorAll("#tableCards .tcard").length===4){ updateLobbyValues(); return; }
   lobbyBuilt=true;
-  const defs=[{table:"PETIT",label:"PETIT TABLE",price:"1,50 MGA / ticket",desc:"Table kely - Mora - Ho an'ny rehetra",img:"petit.jpg",emoji:"🎰"},{table:"MOYEN",label:"MOYEN TABLE",price:"500 MGA / ticket",desc:"Table antonony - Loka antonony",img:"moyen.jpg",emoji:"🏝️"},{table:"VIP",label:"VIP TABLE",price:"1 000 MGA / ticket",desc:"Table VIP - Loka lehibe",img:"vip.jpg",emoji:"👑"},{table:"VIP-OR",label:"SOMME VIP D'OR TABLE",price:"5 000 MGA / ticket",desc:"Table D'OR - Loka lehibe indrindra",img:"vipor.jpg",emoji:"💎"}];
+  const defs=[{table:"PETIT",label:"PETIT
+   TABLE",price:"1,50 MGA / ticket",desc:"Table kely - Mora - Ho an'ny rehetra",img:"petit.jpg",emoji:"🎰"},{table:"MOYEN",label:"MOYEN TABLE",price:"500 MGA / ticket",desc:"Table antonony - Loka antonony",img:"moyen.jpg",emoji:"🏝️"},{table:"VIP",label:"VIP TABLE",price:"1 000 MGA / ticket",desc:"Table VIP - Loka lehibe",img:"vip.jpg",emoji:"👑"},{table:"VIP-OR",label:"SOMME VIP D'OR TABLE",price:"5 000 MGA / ticket",desc:"Table D'OR - Loka lehibe indrindra",img:"vipor.jpg",emoji:"💎"}];
   $("tableCards").innerHTML=defs.map(df=>{
     const info=tablesCache.find(x=>x.table===df.table);
     const st=info?(info.status==="open"?"⏳ Tirage mandeha":info.status.toUpperCase()+" - Miandry"):"...";
@@ -179,12 +130,81 @@ function renderDraft(){const p={PETIT:1.5,MOYEN:500,VIP:1000,"VIP-OR":5000};$("d
 $("addTicketBtn").onclick=()=>{if(!activeTable)return;if(selected.length!==5)return message("5 numbers required.");if(draft.length>=5)return message("Max 5 tickets.");draft.push({category:activeTable,numbers:[...selected].sort((a,b)=>a-b)});selected=[];renderNumbers();renderDraft();};
 $("clearDraftBtn").onclick=()=>{draft=[];selected=[];renderNumbers();renderDraft();};
 $("enterGameBtn").onclick=async()=>{try{const d=await api("/api/lucky/enter",{method:"POST",body:JSON.stringify({table:activeTable,tickets:draft})});draft=[];renderDraft();await refreshMe();await loadGame();message(d.message+" ("+moneyFmt(d.charged)+")",true);}catch(e){message(e.message);}};
-function renderBettors(d){
-  var bArea=$("bettorsArea"), bCount=$("bettorsCount"); if(!bArea) return;
-  var list=d.bettors||[];
-  var colors=["#e83d7b","#f39c12","#1b7a4b","#3b82f6","#8b5cf6","#ef4444"];
-  bArea.innerHTML=list.map(function(b){ var c=colors[(String(b.initial||"M").charCodeAt(0))%colors.length]; return '<div style="text-align:center;min-width:52px;"><div style="width:44px;height:44px;border-radius:50%;background:'+c+';display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;position:relative;margin:auto;">'+esc(b.initial)+'<span style="position:absolute;top:-4px;right:-4px;background:#22c55e;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 3px;">'+b.tickets+'</span></div><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52px;">'+esc(b.name)+'</div></div>'; }).join("")||'<div class="muted">Tsy mbola misy nametraka mise.</div>';
-  if(bCount) bCount.textContent="👥 Mpametraka Mise - "+(d.bettorsCount||0);
+let winEventsSeen = new Set();
+
+function playWinSignal(type) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const notes = type === "QUINTE" ? [880,1175,1568,1175,1760] : [660,880,1100];
+    notes.forEach((freq,i) => {
+      const osc=ctx.createOscillator(), gain=ctx.createGain();
+      const start=ctx.currentTime+i*0.17;
+      osc.type="sine"; osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.001,start);
+      gain.gain.exponentialRampToValueAtTime(0.22,start+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001,start+0.15);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start+0.16);
+    });
+    setTimeout(()=>ctx.close().catch(()=>{}),1600);
+  } catch(e) { console.log("Audio indisponible:",e); }
+}
+
+function renderBettors(d) {
+  const bArea=$("bettorsArea"), bCount=$("bettorsCount"), alertBox=$("winAlerts");
+  if(!bArea || !d) return;
+
+  const list=Array.isArray(d.bettors)?d.bettors:[];
+  const wins=Array.isArray(d.wins)?d.wins:[];
+  const winByUser={};
+
+  wins.forEach(w=>{
+    const uid=String(w.userId??w.user_id??"");
+    if(uid && (!winByUser[uid] || w.type==="QUINTE")) winByUser[uid]=w.type;
+  });
+
+  bArea.innerHTML=list.map(b=>{
+    const uid=String(b.userId??b.user_id??"");
+    const type=winByUser[uid]||"";
+    const cls=type==="QUINTE"?"quinte":type==="TIERCE"?"tierce":"";
+    return `<div style="text-align:center;min-width:85px;padding:5px;">
+      <div class="bettor-circle ${cls}">
+        ${esc(b.initial||"?")}
+        <span style="position:absolute;top:-5px;right:-5px;background:#22c55e;color:white;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;">${Number(b.tickets||0)}</span>
+      </div>
+      <div class="bettor-name">${esc(b.name||"Membre")}</div>
+      <div class="bettor-stake">${moneyFmt(b.stake||0)}</div>
+    </div>`;
+  }).join("") || '<div class="muted">Tsy mbola misy nametraka mise.</div>';
+
+  if(bCount) bCount.textContent="👥 Membres: "+Number(d.bettorsCount||list.length)+" | 💰 Mise total: "+moneyFmt(d.totalStake||0);
+
+  const newWins=[];
+  wins.forEach(w=>{
+    const key=[d.round?.id||0,w.ticketId??w.ticket_id??0,w.type||""].join("-");
+    if(!winEventsSeen.has(key)){winEventsSeen.add(key);newWins.push(w);}
+  });
+  if(winEventsSeen.size>500) winEventsSeen.clear();
+  if(newWins.length) playWinSignal(newWins.some(w=>w.type==="QUINTE")?"QUINTE":"TIERCE");
+
+  if(alertBox){
+    if(wins.length){
+      alertBox.classList.remove("hidden");
+      alertBox.className="msg "+(wins.some(w=>w.type==="QUINTE")?"win-quinte":"win-tierce");
+      alertBox.innerHTML=wins.map(w=>{
+        const name=esc(w.name||"Membre");
+        const ticketId=esc(w.ticketId??w.ticket_id??"?");
+        if(w.type==="QUINTE") return `🔴 🏆 QUINTÉ PLEINE 5/5 — ${name} — Ticket #${ticketId}`;
+        return `🟢 🏆 TIERCÉ ${esc(w.matched??w.matched_count??0)}/5 — ${name} — Ticket #${ticketId}`;
+      }).join("<br>");
+    } else {
+      alertBox.classList.add("hidden");
+      alertBox.innerHTML="";
+    }
+  }
 }
 async function loadGame(){try{const d=await api("/api/lucky/state?table="+encodeURIComponent(activeTable||"PETIT"));tablesCache=d.tables||[];if(!lobbyBuilt) renderLobby(); else updateLobbyValues();renderBettors(d);if(!activeTable||!d.round){roundOpen=false;updatePlayBtn();return;}const r=d.round,rem=r.status==="open"?Math.max(0,Math.ceil((new Date(r.closesAt)-Date.now())/1000)):0;roundOpen=r.status==="open"&&rem>0;updatePlayBtn();const drawn=(r.drawnNumbers||[]).map(Number);$("lastBall").textContent=drawn.length?drawn[drawn.length-1]:"?";const db=$("drawnBalls");const dbHtml=drawn.map(n=>`<span class="ball drawn">${n}</span>`).join("");if(db.innerHTML!==dbHtml)db.innerHTML=dbHtml;$("drawMeta").textContent=`Manche #${r.id} | Tirés: ${drawn.length}/30 | Restants: ${30-drawn.length}`+(r.status==="open"?` | ⏳ ${rem}s`:"");$("waitBox").classList.toggle("hidden",r.status!=="drawing");$("betBox").classList.toggle("hidden",!roundOpen);if(r.status==="finished"){$("roundWinner").classList.remove("hidden");$("roundWinner").textContent=r.winnerTicketId?`🏆 Ticket #${r.winnerTicketId} — Loka ${moneyFmt(r.prize)}`:"✅ Tapitra ny tirage.";if(lastFin!==r.id){lastFin=r.id;refreshMe().catch(()=>{});}}else{$("roundWinner").classList.add("hidden");}
 const mt=$("myTicketsArea");const mtHtml=(d.tickets||[]).map(x=>{const nums=(Array.isArray(x.numbers)?x.numbers:[]).map(Number);const balls=nums.map(n=>`<span class="ball ${drawn.includes(n)?"hit":""}">${n}</span>`).join(" ");const prize=Number(x.prize)>0?` <b style="color:#8ff0bd">+${moneyFmt(x.prize)}</b>`:"";return `<div class="ticket"><div class="muted" style="margin-bottom:6px">Ticket #${x.id} — ${x.matched_count||0}/5 (${esc(x.status)})${prize}</div><div>${balls}</div></div>`;}).join("");if(mt.innerHTML!==mtHtml)mt.innerHTML=mtHtml;}catch(e){$("drawMeta").textContent=e.message;}}
@@ -204,152 +224,7 @@ renderNumbers();renderDraft();renderLobby();
 if(token){refreshMe().then(()=>loadWallets()).then(()=>loadGame()).catch(()=>{token="";localStorage.removeItem("mada_token");showApp(false);});}
 setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{});},2000);
 </script>
-  
-let winEventsSeen = new Set();
-
-function playWinSignal(type) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    const ctx = new AudioCtx();
-
-    if (ctx.state === "suspended") ctx.resume();
-
-    const notes = type === "QUINTE"
-      ? [880, 1175, 1568, 1175, 1760]
-      : [660, 880, 1100];
-
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = "sine";
-      osc.frequency.value = freq;
-
-      gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.17);
-      gain.gain.exponentialRampToValueAtTime(
-        0.22,
-        ctx.currentTime + i * 0.17 + 0.025
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        ctx.currentTime + i * 0.17 + 0.15
-      );
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(ctx.currentTime + i * 0.17);
-      osc.stop(ctx.currentTime + i * 0.17 + 0.16);
-    });
-
-    setTimeout(() => ctx.close(), 1600);
-  } catch (e) {
-    console.log("Audio indisponible:", e);
-  }
-}
-
-function renderBettors(d) {
-  const bArea = $("bettorsArea");
-  const bCount = $("bettorsCount");
-  const alertBox = $("winAlerts");
-
-  if (!bArea) return;
-
-  const list = d.bettors || [];
-  const wins = d.wins || [];
-
-  const winByUser = {};
-
-  wins.forEach(w => {
-    const uid = String(w.userId);
-
-    if (!winByUser[uid] || w.type === "QUINTE") {
-      winByUser[uid] = w.type;
-    }
-  });
-
-  bArea.innerHTML = list.map(b => {
-    const type = winByUser[String(b.userId)] || "";
-    const cls = type === "QUINTE"
-      ? "quinte"
-      : type === "TIERCE" ? "tierce" : "";
-
-    return `
-      <div style="text-align:center;min-width:85px;padding:5px;">
-        <div class="bettor-circle ${cls}">
-          ${esc(b.initial)}
-          <span style="
-            position:absolute;
-            top:-5px;
-            right:-5px;
-            background:#22c55e;
-            color:white;
-            font-size:11px;
-            min-width:18px;
-            height:18px;
-            border-radius:50%;
-            display:flex;
-            align-items:center;
-            justify-content:center;">
-            ${b.tickets}
-          </span>
-        </div>
-        <div class="bettor-name">${esc(b.name)}</div>
-        <div class="bettor-stake">${moneyFmt(b.stake)}</div>
-      </div>
-    `;
-  }).join("") || '<div class="muted">Tsy mbola misy nametraka mise.</div>';
-
-  if (bCount) {
-    bCount.textContent =
-      "👥 Membres: " + (d.bettorsCount || 0) +
-      " | 💰 Mise total: " + moneyFmt(d.totalStake || 0);
-  }
-
-  // Signal automatique rehefa misy Tierce na Quinte
-  const newWins = [];
-
-  wins.forEach(w => {
-    const key = [
-      d.round?.id || 0,
-      w.ticketId,
-      w.type
-    ].join("-");
-
-    if (!winEventsSeen.has(key)) {
-      winEventsSeen.add(key);
-      newWins.push(w);
-    }
-  });
-
-  if (newWins.length) {
-    const hasQuinte = newWins.some(w => w.type === "QUINTE");
-
-    playWinSignal(hasQuinte ? "QUINTE" : "TIERCE");
-  }
-
-  if (wins.length) {
-    alertBox.classList.remove("hidden");
-
-    alertBox.className = "msg " +
-      (wins.some(w => w.type === "QUINTE")
-        ? "win-quinte"
-        : "win-tierce");
-
-    alertBox.innerHTML = wins.map(w => {
-      if (w.type === "QUINTE") {
-        return `🔴 🏆 QUINTÉ PLEINE 5/5 — ${esc(w.name)} — Ticket #${w.ticketId}`;
-      }
-
-      return `🟢 🏆 TIERCÉ ${w.matched}/5 — ${esc(w.name)} — Ticket #${w.ticketId}`;
-    }).join("<br>");
-  } else {
-    alertBox.classList.add("hidden");
-    alertBox.innerHTML = "";
-  }
-}
-
 </body>
 </html>
+
+   
