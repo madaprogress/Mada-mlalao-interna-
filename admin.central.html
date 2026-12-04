@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="mg"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MADA MILALAO - ADMIN</title>
+<style>body{margin:0;background:#100b14;color:#fff;font-family:Arial,sans-serif}header{padding:20px;text-align:center;background:#190e1b}header h1{margin:0;color:#ff6b9d}main{max-width:1000px;margin:auto;padding:14px}.panel{background:#211526;border:1px solid #50334a;border-radius:14px;padding:15px;margin:12px 0}h2{color:#ff78a8}input{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #65445c;border-radius:9px;background:#130e16;color:#fff}button{border:0;border-radius:9px;padding:12px 14px;background:#f04483;color:#fff;font-weight:bold;cursor:pointer;margin:4px}button.secondary{background:#54304c}button.okbtn{background:#1b7a4b}button.badbtn{background:#9b1f3f}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.card{border:1px solid #68445f;border-radius:12px;padding:14px;margin:10px 0;background:#261628;overflow-wrap:anywhere}.muted{color:#c9b8c5;font-size:13px}.msg{padding:10px;border-radius:8px;background:#382438;margin:10px 0}.ok{color:#8ff0bd}.bad{color:#ff9ba9}.hidden{display:none!important}.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:bold;background:#49263d}.badge.pending{background:#996515}.badge.approved{background:#1b7a4b}.badge.rejected{background:#8c1d38}.proof-img{max-width:100%;max-height:320px;border-radius:8px;margin-top:8px;display:block}</style></head>
+<body><header><h1>MADA MILALAO — ADMIN</h1><div class="muted">MADA MILALAO ihany - MGA - Tsy misy LOCAUX</div></header><main>
+<div id="msg" class="msg hidden"></div>
+<section class="panel"><h2>MADA MILALAO</h2><div style="background:#1b7a4b;padding:10px;border-radius:9px;text-align:center;font-weight:900;">✅ MADA MILALAO - MGA - Tsy misy LOCAUX</div></section>
+<section class="panel"><h2>Serveur</h2><label>URL MADA MILALAO</label><input id="serverUrl" value="https://mada-mlalao-interna-o1is.onrender.com"><label>ADMIN_KEY</label><input id="adminKey" type="password" placeholder="ADMIN_KEY"><button onclick="saveConfig()" class="secondary">Tehirizo ny réglages</button><div class="muted">Raha diso ny ADMIN_KEY - Tsy hisokatra ny lisitra - Hamarino @ Render > Environment > ADMIN_KEY</div></section>
+<section class="panel"><h2>Fitantanana</h2><div class="row">
+<button onclick="loadAdmin('deposits')">1. Dépôts</button>
+<button onclick="loadAdmin('withdrawals')">2. Retraits</button>
+<button onclick="loadAdmin('support')">3. Support</button>
+<button onclick="loadAdmin('members')" class="secondary">Membres</button>
+<button onclick="loadAdmin('stats')" class="secondary">Statistiques</button>
+</div></section>
+<section class="panel"><h2 id="listTitle">Safidio ny lisitra</h2><div id="results" class="muted">Ampidiro ny ADMIN_KEY ary safidio ny fitantanana.</div></section></main>
+<script>
+function $(id){return document.getElementById(id);}
+var config={url:"https://mada-mlalao-interna-o1is.onrender.com",key:""};
+try{var s=JSON.parse(localStorage.getItem("mada_admin_milalao")||"{}");if(s.url)config.url=s.url;if(s.key)config.key=s.key;}catch(e){}
+$("serverUrl").value=config.url;$("adminKey").value=config.key||"";
+function showMsg(m,ok){$("msg").textContent=m;$("msg").className="msg "+(ok?"ok":"bad");$("msg").classList.remove("hidden");}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function saveConfig(){config.url=$("serverUrl").value.trim().replace(/\/+$/,"");config.key=$("adminKey").value.trim();localStorage.setItem("mada_admin_milalao",JSON.stringify(config));showMsg("Voatahiry.",true);}
+function baseUrl(){return (config.url||$("serverUrl").value||"").trim().replace(/\/+$/,"");}
+function money(v){return Number(v||0).toLocaleString("fr-FR")+" MGA";}
+function badge(s){s=String(s||"pending");return '<span class="badge '+esc(s)+'">'+esc(s==="pending"?"EN ATTENTE":s.toUpperCase())+'</span>';}
+function renderProof(p){p=String(p||"").trim();if(!p)return '<div class="muted">Tsy misy porofo.</div>';if(p.indexOf("data:image/")===0||/^https?:\/\//i.test(p))return '<div class="muted"><b>Porofo:</b><img class="proof-img" src="'+esc(p)+'" onclick="window.open(this.src,\'_blank\')"></div>';return '<div class="muted"><b>Porofo:</b> '+esc(p)+'</div>';}
+async function api(path,o){
+  var k=$("adminKey").value.trim();
+  if(!k) throw new Error("Ampidiro aloha ny ADMIN_KEY - Eo ambony.");
+  var r=await fetch(baseUrl()+path,{...(o||{}),headers:{"x-admin-key":k,...((o&&o.headers)||{})}});
+  var d={}; try{d=await r.json();}catch(e){}
+  if(!r.ok) throw new Error(d.message||("Erreur "+r.status+" - ADMIN_KEY diso ?"));
+  return d;
+}
+async function loadAdmin(type){
+  // Tehirizo aloha - Mba tsy very ny KEY
+  try{saveConfig();}catch(e){}
+  $("msg").classList.add("hidden");
+  var titles={deposits:"Dépôts",withdrawals:"Retraits",support:"Support",members:"Membres",stats:"Statistiques"};
+  var routes={deposits:"/api/admin/deposits",withdrawals:"/api/admin/withdrawals",support:"/api/admin/support",members:"/api/admin/members",stats:"/api/admin/stats"};
+  $("listTitle").textContent="🇲🇬 MADA MILALAO — "+titles[type];
+  $("results").textContent="⏳ Miandry valin'ny serveur... Kitihina indray raha tsy mihetsika.";
+  try{
+    var d=await api(routes[type]);
+    if(type==="stats"){$("results").innerHTML='<div class="card"><div>Membres: '+esc(d.users)+'</div><div>Dépôts en attente: '+esc(d.pendingDeposits)+'</div><div>Commission: <b class="ok">'+money(d.commissionBalance)+'</b></div></div>';return;}
+    var items=d.deposits||d.withdrawals||d.support||d.members||[];
+    if(!items.length){$("results").textContent="Tsy misy angona hita.";return;}
+    $("results").innerHTML=items.map(function(x){
+      if(type==="deposits"){var b=x.status==="pending"?'<div><button class="okbtn" onclick="validateItem(\'deposit\','+x.id+',\'approve\',\''+esc(x.amount)+'\',\'deposits\')">Approuver</button> <button class="badbtn" onclick="validateItem(\'deposit\','+x.id+',\'reject\',\'\',\'deposits\')">Refuser</button></div>':"";return '<div class="card"><b>Dépôt #'+esc(x.id)+' — '+money(x.amount)+'</b> '+badge(x.status)+'<div class="muted">#'+esc(x.user_id)+' - '+esc(x.nom)+' - '+esc(x.numero)+'<br>'+esc(x.method)+' - '+esc(x.reference)+' - '+esc(x.date||x.created_at)+'</div>'+renderProof(x.proof)+b+'</div>';}
+      if(type==="withdrawals"){var b2=x.status==="pending"?'<div><button class="okbtn" onclick="validateItem(\'withdrawal\','+x.id+',\'approve\',\'\',\'withdrawals\')">Approuver</button> <button class="badbtn" onclick="validateItem(\'withdrawal\','+x.id+',\'reject\',\'\',\'withdrawals\')">Refuser</button></div>':"";return '<div class="card"><b>Retrait #'+esc(x.id)+' — '+money(x.amount)+'</b> '+badge(x.status)+'<div class="muted">#'+esc(x.user_id)+' - '+esc(x.nom)+' - '+esc(x.numero)+'<br>'+esc(x.method)+' - '+esc(x.destination)+' - Frais '+money(x.fee)+' - Net '+money(x.payout)+'</div>'+b2+'</div>';}
+      if(type==="support")return '<div class="card"><b>'+esc(x.nom)+'</b> - #'+esc(x.user_id)+'<div class="muted">'+esc(x.numero)+'</div><div style="white-space:pre-wrap">'+esc(x.message)+'</div></div>';
+      return '<div class="card"><b>#'+esc(x.id)+' — '+esc(x.nom)+'</b> (@'+esc(x.username)+')<div class="muted">'+esc(x.address)+' - '+esc(x.numero)+' - Solde <b class="ok">'+money(x.balance)+'</b></div></div>';
+    }).join("");
+  }catch(e){$("results").textContent="";showMsg("❌ "+e.message+" — Hamarino : 1) ADMIN_KEY @ Render = ADMIN_KEY eto 2) URL = mada-mlalao-interna-o1is");}
+}
+async function validateItem(type,id,action,amt,listType){
+  if(!confirm((action==="approve"?"Hanaiky":"Handà")+" ity ve?"))return;
+  var payload={type:type,id:id,action:action};
+  if(type==="deposit"&&action==="approve"){var v=prompt("Montant MGA:",amt||"");if(v===null)return;var m=Number(v);if(!isFinite(m)||m<=0)return showMsg("Vola MGA marina.");if(m<500)return showMsg("Minimum 500 MGA.");payload.convertedMGA=m;}
+  try{var r=await api("/api/admin/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});showMsg(r.message||"Vita.",true);await loadAdmin(listType);}catch(e){showMsg(e.message);}
+}
+$("adminKey").addEventListener("input",function(){config.key=$("adminKey").value.trim();});
+</script></body></html>
