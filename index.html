@@ -30,6 +30,66 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-widt
 .num-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#170f1b;border:1px solid #50334a;border-radius:10px;padding:10px;margin:6px 0}.num-row b{font-size:15px}
 @media(min-width:650px){.numbers{grid-template-columns:repeat(10,1fr)}}
 </style>
+ 
+.bettor-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  font-size: 18px;
+  font-weight: bold;
+  border: 3px solid #8c597d;
+  transition: .3s;
+}
+
+.bettor-circle.tierce {
+  border: 4px solid #22c55e;
+  background: #14532d !important;
+  box-shadow: 0 0 12px #22c55e;
+}
+
+.bettor-circle.quinte {
+  border: 4px solid #ef4444;
+  background: #7f1d1d !important;
+  box-shadow: 0 0 14px #ef4444;
+}
+
+#winAlerts {
+  text-align: center;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.win-tierce {
+  color: #8ff0bd;
+  border: 2px solid #22c55e;
+  background: #123c29;
+}
+
+.win-quinte {
+  color: #ff9ba9;
+  border: 2px solid #ef4444;
+  background: #4a1420;
+}
+
+.bettor-name {
+  font-size: 12px;
+  margin-top: 5px;
+  max-width: 85px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.bettor-stake {
+  color: #ffd2e4;
+  font-size: 11px;
+  margin-top: 3px;
+  text-align: center;
+}
+ 
 </head>
 <body>
 <header><h1>MADA MLALAO</h1><div class="top-bar"><span class="muted">LUCKY • PETIT • MOYEN • VIP</span><select id="langTop"><option value="mg">Malagasy</option><option value="fr">Français</option><option value="en">English</option></select></div></header>
@@ -144,5 +204,152 @@ renderNumbers();renderDraft();renderLobby();
 if(token){refreshMe().then(()=>loadWallets()).then(()=>loadGame()).catch(()=>{token="";localStorage.removeItem("mada_token");showApp(false);});}
 setInterval(()=>{if(token&&!$("appPanel").classList.contains("hidden"))loadGame().catch(()=>{});},2000);
 </script>
+  
+let winEventsSeen = new Set();
+
+function playWinSignal(type) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+
+    if (ctx.state === "suspended") ctx.resume();
+
+    const notes = type === "QUINTE"
+      ? [880, 1175, 1568, 1175, 1760]
+      : [660, 880, 1100];
+
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.value = freq;
+
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.17);
+      gain.gain.exponentialRampToValueAtTime(
+        0.22,
+        ctx.currentTime + i * 0.17 + 0.025
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ctx.currentTime + i * 0.17 + 0.15
+      );
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + i * 0.17);
+      osc.stop(ctx.currentTime + i * 0.17 + 0.16);
+    });
+
+    setTimeout(() => ctx.close(), 1600);
+  } catch (e) {
+    console.log("Audio indisponible:", e);
+  }
+}
+
+function renderBettors(d) {
+  const bArea = $("bettorsArea");
+  const bCount = $("bettorsCount");
+  const alertBox = $("winAlerts");
+
+  if (!bArea) return;
+
+  const list = d.bettors || [];
+  const wins = d.wins || [];
+
+  const winByUser = {};
+
+  wins.forEach(w => {
+    const uid = String(w.userId);
+
+    if (!winByUser[uid] || w.type === "QUINTE") {
+      winByUser[uid] = w.type;
+    }
+  });
+
+  bArea.innerHTML = list.map(b => {
+    const type = winByUser[String(b.userId)] || "";
+    const cls = type === "QUINTE"
+      ? "quinte"
+      : type === "TIERCE" ? "tierce" : "";
+
+    return `
+      <div style="text-align:center;min-width:85px;padding:5px;">
+        <div class="bettor-circle ${cls}">
+          ${esc(b.initial)}
+          <span style="
+            position:absolute;
+            top:-5px;
+            right:-5px;
+            background:#22c55e;
+            color:white;
+            font-size:11px;
+            min-width:18px;
+            height:18px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;">
+            ${b.tickets}
+          </span>
+        </div>
+        <div class="bettor-name">${esc(b.name)}</div>
+        <div class="bettor-stake">${moneyFmt(b.stake)}</div>
+      </div>
+    `;
+  }).join("") || '<div class="muted">Tsy mbola misy nametraka mise.</div>';
+
+  if (bCount) {
+    bCount.textContent =
+      "👥 Membres: " + (d.bettorsCount || 0) +
+      " | 💰 Mise total: " + moneyFmt(d.totalStake || 0);
+  }
+
+  // Signal automatique rehefa misy Tierce na Quinte
+  const newWins = [];
+
+  wins.forEach(w => {
+    const key = [
+      d.round?.id || 0,
+      w.ticketId,
+      w.type
+    ].join("-");
+
+    if (!winEventsSeen.has(key)) {
+      winEventsSeen.add(key);
+      newWins.push(w);
+    }
+  });
+
+  if (newWins.length) {
+    const hasQuinte = newWins.some(w => w.type === "QUINTE");
+
+    playWinSignal(hasQuinte ? "QUINTE" : "TIERCE");
+  }
+
+  if (wins.length) {
+    alertBox.classList.remove("hidden");
+
+    alertBox.className = "msg " +
+      (wins.some(w => w.type === "QUINTE")
+        ? "win-quinte"
+        : "win-tierce");
+
+    alertBox.innerHTML = wins.map(w => {
+      if (w.type === "QUINTE") {
+        return `🔴 🏆 QUINTÉ PLEINE 5/5 — ${esc(w.name)} — Ticket #${w.ticketId}`;
+      }
+
+      return `🟢 🏆 TIERCÉ ${w.matched}/5 — ${esc(w.name)} — Ticket #${w.ticketId}`;
+    }).join("<br>");
+  } else {
+    alertBox.classList.add("hidden");
+    alertBox.innerHTML = "";
+  }
+}
+
 </body>
 </html>
