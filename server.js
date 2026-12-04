@@ -451,7 +451,145 @@ app.post("/api/lucky/enter", auth, async (req, res) => {
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); console.error("LUCKY ENTER ERROR:", e); res.status(500).json({ message: "Tsy nahomby ny fandraisana ticket." }); }
   finally { client.release(); }
 });
+
 app.get("/api/lucky/state", auth, async (req, res) => {
+  try {
+    const reqTable = String(req.query.table || "PETIT").toUpperCase();
+    const activeTable = TABLES.includes(reqTable) ? reqTable : "PETIT";
+    const tables = [];
+    let selectedRound = null;
+
+    for (const tbl of TABLES) {
+      const r = (await pool.query(
+        "SELECT * FROM game_rounds WHERE table_type=$1 ORDER BY id DESC LIMIT 1",
+        [tbl]
+      )).rows[0];
+
+      if (r) {
+        tables.push({
+          table: tbl,
+          price: PRICES[tbl],
+          id: r.id,
+          status: r.status,
+          closesAt: r.closes_at,
+          drawnNumbers: r.drawn_numbers || [],
+          winnerTicketId: r.winner_ticket_id,
+          prize: Number(r.prize || 0)
+        });
+
+        if (tbl === activeTable) selectedRound = r;
+      }
+    }
+
+    if (!selectedRound) {
+      return res.json({
+        table: activeTable,
+        tables,
+        round: null,
+        drawnNumbers: [],
+        tickets: [],
+        bettors: [],
+        bettorsCount: 0,
+        totalStake: 0,
+        wins: []
+      });
+    }
+
+    const t = await pool.query(
+      `SELECT id,numbers,category,stake,matched_count,status,prize
+       FROM lucky_tickets
+       WHERE round_id=$1 AND user_id=$2
+       ORDER BY id`,
+      [selectedRound.id, req.user.id]
+    );
+
+    // Membres rehetra nametraka mise sy ny totalin'ny mise tsirairay
+    const bettorsQ = await pool.query(
+      `SELECT
+         u.id AS user_id,
+         u.username,
+         u.nom,
+         COUNT(l.id)::int AS tickets,
+         COALESCE(SUM(l.stake),0) AS total_stake
+       FROM lucky_tickets l
+       JOIN users u ON u.id=l.user_id
+       WHERE l.round_id=$1
+       GROUP BY u.id,u.username,u.nom
+       ORDER BY SUM(l.stake) DESC`,
+      [selectedRound.id]
+    );
+
+    const bettors = bettorsQ.rows.map(r => ({
+      userId: Number(r.user_id),
+      name: r.username || r.nom || "Membre",
+      initial: String(r.username || r.nom || "M").slice(0,1).toUpperCase(),
+      tickets: Number(r.tickets || 0),
+      stake: Number(r.total_stake || 0)
+    }));
+
+    // Ireo ticket efa nahazo Tierce na Quinte
+    const winsQ = await pool.query(
+      `SELECT
+         l.id AS ticket_id,
+         l.user_id,
+         u.username,
+         u.nom,
+         l.matched_count,
+         l.prize,
+         l.status
+       FROM lucky_tickets l
+       JOIN users u ON u.id=l.user_id
+       WHERE l.round_id=$1
+         AND l.matched_count >= 3
+       ORDER BY l.matched_count DESC,l.id`,
+      [selectedRound.id]
+    );
+
+    const wins = winsQ.rows.map(r => ({
+      ticketId: Number(r.ticket_id),
+      userId: Number(r.user_id),
+      name: r.username || r.nom || "Membre",
+      matched: Number(r.matched_count || 0),
+      type: Number(r.matched_count) >= 5 ? "QUINTE" : "TIERCE",
+      prize: Number(r.prize || 0)
+    }));
+
+    const bettorsCount = bettors.length;
+    const totalStake = Number(selectedRound.total_stake || 0);
+
+    res.json({
+      table: activeTable,
+      tables,
+      bettors,
+      bettorsCount,
+      totalStake,
+      wins,
+      round: {
+        id: selectedRound.id,
+        table: activeTable,
+        status: selectedRound.status,
+        closesAt: selectedRound.closes_at,
+        drawnNumbers: selectedRound.drawn_numbers || [],
+        winnerTicketId: selectedRound.winner_ticket_id,
+        prize: Number(selectedRound.prize || 0),
+        totalStake
+      },
+      drawnNumbers: selectedRound.drawn_numbers || [],
+      tickets: t.rows.map(x => ({
+        ...x,
+        stake: Number(x.stake || 0),
+        prize: Number(x.prize || 0)
+      }))
+    });
+
+  } catch (e) {
+    console.error("LUCKY STATE ERROR:", e);
+    res.status(500).json({
+      message: "Tsy afaka maka ny état du tirage."
+    });
+  }
+});
+
   try {
     const reqTable = String(req.query.table || "PETIT").toUpperCase();
     const activeTable = TABLES.includes(reqTable) ? reqTable : "PETIT";
