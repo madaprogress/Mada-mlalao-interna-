@@ -5,23 +5,17 @@ const { Pool } = require("pg");
 const path = require("path");
 const crypto = require("crypto");
 const fs = require("fs");
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATABASE_URL = process.env.DATABASE_URL;
 const JWT_SECRET = process.env.JWT_SECRET;
 const ADMIN_KEY = process.env.ADMIN_KEY;
-
 if (!DATABASE_URL) { console.error("DATABASE_URL manquant."); process.exit(1); }
 if (!JWT_SECRET || JWT_SECRET.length < 32) { console.error("JWT_SECRET >= 32 caractères."); process.exit(1); }
-
 app.use(express.json({ limit: "2mb" }));
-// ✅ VAOVAO - SARY - MIJANONA - TSY MIOVA2 - Cache 1 andro - Alaina 1 fois ihany
 app.use(express.static(path.join(__dirname), { maxAge: "1d", etag: true, lastModified: true }));
-
 const useSSL = DATABASE_URL.includes("render.com") || DATABASE_URL.includes("sslmode=require");
 const pool = new Pool({ connectionString: DATABASE_URL, ssl: useSSL ? { rejectUnauthorized: false } : undefined });
-
 const COMMISSION_RATE = 0.20;
 const TIRCE_RATE = 0.30;
 const WITHDRAW_FEE_RATE = 0.05;
@@ -33,16 +27,13 @@ const GAME_LOCK_ID = 731902;
 const OWNER_COMMISSION_ADDRESS = "0340262175";
 const TABLES = ["PETIT", "MOYEN", "VIP", "VIP-OR"];
 const PRICES = { PETIT: 1.50, MOYEN: 500, VIP: 1000, "VIP-OR": 5000 };
-
 const money = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const now = () => new Date().toISOString();
-
 const wallets = [
   {id:"yas",network:"YAS MONEY",address:"0340262175 - Nom: Paul",type:"mobile",currency:"MGA"},
   {id:"orange",network:"ORANGE MONEY",address:"0373569233 - Nom: Romario",type:"mobile",currency:"MGA"},
   {id:"airtel",network:"AIRTEL MONEY",address:"0352368915 - Nom: Romario",type:"mobile",currency:"MGA"}
 ];
-
 function normalizeNumero(raw) {
   let n = String(raw || "").trim().replace(/[^\d+]/g, "");
   if (!n) return "";
@@ -89,7 +80,6 @@ function madagascarMinutes() {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Indian/Antananarivo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
   return Number(parts.find(p => p.type === "hour").value) * 60 + Number(parts.find(p => p.type === "minute").value);
 }
-
 async function initDB() {
   await pool.query(`
 CREATE TABLE IF NOT EXISTS users (
@@ -169,7 +159,6 @@ CREATE INDEX IF NOT EXISTS withdrawals_user_id_idx ON withdrawals(user_id);
   await pool.query("INSERT INTO platform_wallet(id, commission_address) VALUES(1, $1) ON CONFLICT(id) DO NOTHING", [OWNER_COMMISSION_ADDRESS]);
   console.log("MADA MLALAO : PostgreSQL prêt.");
 }
-
 async function createRoundInTx(client, tableType) {
   const active = await client.query("SELECT * FROM game_rounds WHERE table_type=$1 AND status IN ('open','drawing') ORDER BY id DESC LIMIT 1 FOR UPDATE", [tableType]);
   if (active.rows.length) return active.rows[0];
@@ -185,7 +174,6 @@ async function createRoundInTx(client, tableType) {
     [tableType, money(qCarry), money(tCarry), ROUND_SECONDS]
   )).rows[0];
 }
-
 async function ensureAllTables() {
   const client = await pool.connect();
   try {
@@ -200,11 +188,9 @@ async function ensureAllTables() {
   } catch { await client.query("ROLLBACK").catch(() => {}); }
   finally { client.release(); }
 }
-
 async function finishRound(client, round, tickets, drawn) {
   const quinteWinners = tickets.filter(t => Array.isArray(t.numbers) && t.numbers.length === 5 && t.numbers.map(Number).every(n => drawn.includes(n)));
   const tirceWinners = tickets.filter(t => Number(t.matched_count) >= 3 && Number(t.matched_count) < 5);
-  // FOND COMMUN 1 - Any ambadika - 30% Tiercé / 70% Quinté
   const quintePool = Number(round.quinte_pool || 0), tircePool = Number(round.tirce_pool || 0);
   let quintePaid = 0, tircePaid = 0, quinteCarry = 0, tirceCarry = 0;
   if (quinteWinners.length) {
@@ -233,7 +219,6 @@ async function finishRound(client, round, tickets, drawn) {
     [JSON.stringify(drawn), quinteWinners[0]?.id || null, money(quintePaid + tircePaid), tircePaid, quintePaid, money(quinteCarry + tirceCarry), money(quinteCarry), money(tirceCarry), round.id]
   );
 }
-
 let engineBusy = false;
 async function engineStep() {
   if (engineBusy) return;
@@ -277,12 +262,10 @@ async function engineStep() {
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); console.error("GAME ENGINE ERROR:", e); }
   finally { client.release(); engineBusy = false; }
 }
-
 app.get("/api/status", async (req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true, database: "connected", platform: "MADA MLALAO" }); }
   catch { res.status(500).json({ ok: false, database: "error" }); }
 });
-
 app.post("/api/register", async (req, res) => {
   try {
     let { username, nom, pays, numero, password, confirmPassword, ageConfirmed, termsAccepted } = req.body || {};
@@ -311,7 +294,6 @@ app.post("/api/register", async (req, res) => {
     res.status(500).json({ message: "Tsy nahomby ny famoronana kaonty." });
   }
 });
-
 app.post("/api/login", async (req, res) => {
   try {
     const { numero, password } = req.body || {};
@@ -322,7 +304,6 @@ app.post("/api/login", async (req, res) => {
     res.json({ token: jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "7d" }), user: publicUser(user) });
   } catch { res.status(500).json({ message: "Erreur serveur lors de la connexion." }); }
 });
-
 app.get("/api/me", auth, async (req, res) => {
   try {
     const user = await getUser(req);
@@ -330,9 +311,7 @@ app.get("/api/me", auth, async (req, res) => {
     res.json({ user: publicUser(user) });
   } catch { res.status(500).json({ message: "Tsy afaka maka ny mombamomba ny kaonty." }); }
 });
-
 app.get("/api/wallets", (req, res) => res.json({ wallets }));
-
 app.post("/api/deposit", auth, async (req, res) => {
   try {
     const user = await getUser(req);
@@ -355,7 +334,6 @@ app.post("/api/deposit", auth, async (req, res) => {
     res.status(201).json({ message: "Demande dépôt voaray. En vérification admin.", depositId: r.rows[0].id });
   } catch { res.status(500).json({ message: "Tsy nahomby ny fangatahana dépôt." }); }
 });
-
 app.post("/api/withdraw", auth, async (req, res) => {
   const client = await pool.connect();
   try {
@@ -385,7 +363,6 @@ app.post("/api/withdraw", auth, async (req, res) => {
   } catch { await client.query("ROLLBACK").catch(() => {}); res.status(500).json({ message: "Erreur lors de la demande retrait." }); }
   finally { client.release(); }
 });
-
 app.get("/api/history", auth, async (req, res) => {
   try {
     const [d, w, t] = await Promise.all([
@@ -400,7 +377,6 @@ app.get("/api/history", auth, async (req, res) => {
     });
   } catch { res.status(500).json({ message: "Tsy afaka maka ny historique." }); }
 });
-
 app.post("/api/support", auth, async (req, res) => {
   try {
     const user = await getUser(req);
@@ -411,7 +387,6 @@ app.post("/api/support", auth, async (req, res) => {
     res.json({ message: "Hafatra voaray. Handinika izany ny admin." });
   } catch { res.status(500).json({ message: "Tsy afaka mandefa hafatra amin'izao fotoana izao." }); }
 });
-
 app.post("/api/change-password", auth, async (req, res) => {
   try {
     const user = await getUser(req);
@@ -424,7 +399,6 @@ app.post("/api/change-password", auth, async (req, res) => {
     res.json({ message: "Mot de passe voaova soa aman-tsara." });
   } catch { res.status(500).json({ message: "Tsy nahomby ny fanovana mot de passe." }); }
 });
-
 app.post("/api/lucky/enter", auth, async (req, res) => {
   const client = await pool.connect();
   try {
@@ -473,11 +447,10 @@ app.post("/api/lucky/enter", auth, async (req, res) => {
       savedTickets.push(saved.rows[0]);
     }
     await client.query("COMMIT");
-    res.status(201).json({ message: "Ticket voaray (tsy azo averina). Mirary soa!", charged: total, commission, roundId: round.id, tickets: savedTickets });
+    res.status(201).json({ message: "Ticket voaray (tsy azo averina). Mirary soa!", charged: total, roundId: round.id, tickets: savedTickets });
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); console.error("LUCKY ENTER ERROR:", e); res.status(500).json({ message: "Tsy nahomby ny fandraisana ticket." }); }
   finally { client.release(); }
 });
-
 app.get("/api/lucky/state", auth, async (req, res) => {
   try {
     const reqTable = String(req.query.table || "PETIT").toUpperCase();
@@ -487,46 +460,20 @@ app.get("/api/lucky/state", auth, async (req, res) => {
     for (const tbl of TABLES) {
       const r = (await pool.query("SELECT * FROM game_rounds WHERE table_type=$1 ORDER BY id DESC LIMIT 1", [tbl])).rows[0];
       if (r) {
-        tables.push({
-          table: tbl, price: PRICES[tbl], id: r.id, status: r.status, closesAt: r.closes_at,
-          drawnNumbers: r.drawn_numbers || [], winnerTicketId: r.winner_ticket_id,
-          prize: Number(r.prize || 0),
-          fondCommun: Number(r.tirce_pool || 0) + Number(r.quinte_pool || 0)
-        });
+        tables.push({ table: tbl, price: PRICES[tbl], id: r.id, status: r.status, closesAt: r.closes_at, drawnNumbers: r.drawn_numbers || [], winnerTicketId: r.winner_ticket_id, prize: Number(r.prize || 0) });
         if (tbl === activeTable) selectedRound = r;
       }
     }
-    if (!selectedRound) return res.json({ table: activeTable, tables, round: null, drawnNumbers: [], tickets: [], allBettors: [], totalBettors: 0 });
-    let allBettors = [];
-    try {
-      const all = await pool.query(
-        `SELECT t.id, t.category, u.username, u.nom FROM lucky_tickets t LEFT JOIN users u ON u.id = t.user_id WHERE t.round_id = $1 ORDER BY t.created_at DESC LIMIT 100`,
-        [selectedRound.id]
-      );
-      allBettors = all.rows.map(r => {
-        const name = String(r.username || r.nom || "Joueur");
-        const masked = name.length > 3 ? name.slice(0, 3) + "***" : name + "***";
-        return { id: r.id, joueur: masked, category: r.category, numbersCount: 5 };
-      });
-    } catch (e) { allBettors = []; }
+    if (!selectedRound) return res.json({ table: activeTable, tables, round: null, drawnNumbers: [], tickets: [] });
     const t = await pool.query("SELECT id,numbers,category,stake,matched_count,status,prize FROM lucky_tickets WHERE round_id=$1 AND user_id=$2 ORDER BY id", [selectedRound.id, req.user.id]);
     res.json({
       table: activeTable, tables,
-      round: {
-        id: selectedRound.id, table: activeTable, status: selectedRound.status, closesAt: selectedRound.closes_at,
-        drawnNumbers: selectedRound.drawn_numbers || [], winnerTicketId: selectedRound.winner_ticket_id,
-        prize: Number(selectedRound.prize || 0),
-        fondCommun: Number(selectedRound.tirce_pool || 0) + Number(selectedRound.quinte_pool || 0),
-        totalStake: Number(selectedRound.total_stake || 0)
-      },
+      round: { id: selectedRound.id, table: activeTable, status: selectedRound.status, closesAt: selectedRound.closes_at, drawnNumbers: selectedRound.drawn_numbers || [], winnerTicketId: selectedRound.winner_ticket_id, prize: Number(selectedRound.prize || 0), totalStake: Number(selectedRound.total_stake || 0) },
       drawnNumbers: selectedRound.drawn_numbers || [],
-      tickets: t.rows.map(x => ({ ...x, stake: Number(x.stake || 0), prize: Number(x.prize || 0) })),
-      allBettors,
-      totalBettors: allBettors.length
+      tickets: t.rows.map(x => ({ ...x, stake: Number(x.stake || 0), prize: Number(x.prize || 0) }))
     });
   } catch (e) { console.error("LUCKY STATE ERROR:", e); res.status(500).json({ message: "Tsy afaka maka ny état du tirage." }); }
 });
-
 app.get("/api/admin/members", isAdmin, async (req, res) => {
   try { res.json({ members: (await pool.query("SELECT id,username,nom,pays,numero,address,balance,created_at FROM users ORDER BY id DESC")).rows }); }
   catch { res.status(500).json({ message: "Tsy afaka maka ny lisitry ny mpikambana." }); }
@@ -559,7 +506,6 @@ app.get("/api/admin/stats", isAdmin, async (req, res) => {
     });
   } catch { res.status(500).json({ message: "Tsy afaka maka ny statistiques." }); }
 });
-
 app.post("/api/admin/validate", isAdmin, async (req, res) => {
   const client = await pool.connect();
   try {
@@ -599,8 +545,6 @@ app.post("/api/admin/validate", isAdmin, async (req, res) => {
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); console.error("ADMIN VALIDATION ERROR:", e); res.status(500).json({ message: "Erreur lors de la validation." }); }
   finally { client.release(); }
 });
-
-// ✅ ADMIN - Rehetra - Mba tsy hisy Not Found intsony
 function sendAdminFile(res, preferred){
   const p1 = path.join(__dirname, preferred);
   if(fs.existsSync(p1)) return res.sendFile(p1);
@@ -615,12 +559,10 @@ app.get("/admin", (req, res) => sendAdminFile(res, "admin.html"));
 app.get("/admin.html", (req, res) => sendAdminFile(res, "admin.html"));
 app.get("/admin-central", (req, res) => sendAdminFile(res, "admin-central.html"));
 app.get("/admin-central.html", (req, res) => sendAdminFile(res, "admin-central.html"));
-
 app.use((req, res) => {
   if (req.path.startsWith("/api/")) return res.status(404).json({ message: "Route API tsy hita." });
   res.status(404).send("Page introuvable.");
 });
-
 async function startServer() {
   try {
     await initDB();
