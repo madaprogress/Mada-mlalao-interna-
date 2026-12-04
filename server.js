@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const { Pool } = require("pg");
 const path = require("path");
 const crypto = require("crypto");
+const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,12 +16,11 @@ if (!DATABASE_URL) { console.error("DATABASE_URL manquant."); process.exit(1); }
 if (!JWT_SECRET || JWT_SECRET.length < 32) { console.error("JWT_SECRET >= 32 caractères."); process.exit(1); }
 
 app.use(express.json({ limit: "2mb" }));
+// ✅ VAOVAO - SARY - MIJANONA - TSY MIOVA2 - Cache 1 andro - Alaina 1 fois ihany
+app.use(express.static(path.join(__dirname), { maxAge: "1d", etag: true, lastModified: true }));
 
 const useSSL = DATABASE_URL.includes("render.com") || DATABASE_URL.includes("sslmode=require");
-const pool = new Pool({
-  connectionString: DATABASE_URL,
-  ssl: useSSL ? { rejectUnauthorized: false } : undefined
-});
+const pool = new Pool({ connectionString: DATABASE_URL, ssl: useSSL ? { rejectUnauthorized: false } : undefined });
 
 const COMMISSION_RATE = 0.20;
 const TIRCE_RATE = 0.30;
@@ -204,7 +204,7 @@ async function ensureAllTables() {
 async function finishRound(client, round, tickets, drawn) {
   const quinteWinners = tickets.filter(t => Array.isArray(t.numbers) && t.numbers.length === 5 && t.numbers.map(Number).every(n => drawn.includes(n)));
   const tirceWinners = tickets.filter(t => Number(t.matched_count) >= 3 && Number(t.matched_count) < 5);
-  // ✅ FOND 1 MITAMBATRA - Any ambadika ihany - Zarao : 30% Tiercé / 70% Quinté - TSY aseho misaraka
+  // FOND COMMUN 1 - Any ambadika - 30% Tiercé / 70% Quinté
   const quintePool = Number(round.quinte_pool || 0), tircePool = Number(round.tirce_pool || 0);
   let quintePaid = 0, tircePaid = 0, quinteCarry = 0, tirceCarry = 0;
   if (quinteWinners.length) {
@@ -460,7 +460,6 @@ app.post("/api/lucky/enter", auth, async (req, res) => {
       await client.query("ROLLBACK");
       return res.status(409).json({ message: "Mandeha ny tirage amin'ity table ity. Tsy afaka mandefa na manapaka ticket raha tsy tapitra." });
     }
-    // ✅ FOND 1 - Commission 20% - Ny ambiny - 30% Tiercé / 70% Quinté - Ambadika
     const commission = money(total * COMMISSION_RATE), net = money(total - commission), tircePart = money(net * TIRCE_RATE), quintePart = money(net - tircePart);
     await client.query("UPDATE users SET balance=balance-$1 WHERE id=$2", [total, user.id]);
     await client.query("UPDATE game_rounds SET total_stake=total_stake+$1, commission=commission+$2, tirce_pool=tirce_pool+$3, quinte_pool=quinte_pool+$4 WHERE id=$5", [total, commission, tircePart, quintePart, round.id]);
@@ -479,7 +478,6 @@ app.post("/api/lucky/enter", auth, async (req, res) => {
   finally { client.release(); }
 });
 
-// ✅ VAOVAO - /api/lucky/state - FOND 1 + MEMBRE REHETRA
 app.get("/api/lucky/state", auth, async (req, res) => {
   try {
     const reqTable = String(req.query.table || "PETIT").toUpperCase();
@@ -494,13 +492,11 @@ app.get("/api/lucky/state", auth, async (req, res) => {
           drawnNumbers: r.drawn_numbers || [], winnerTicketId: r.winner_ticket_id,
           prize: Number(r.prize || 0),
           fondCommun: Number(r.tirce_pool || 0) + Number(r.quinte_pool || 0)
-          // ❌ TSY MISY tircePool / quintePool - FOND 1 IHANY
         });
         if (tbl === activeTable) selectedRound = r;
       }
     }
     if (!selectedRound) return res.json({ table: activeTable, tables, round: null, drawnNumbers: [], tickets: [], allBettors: [], totalBettors: 0 });
-    // ✅ MEMBRE REHETRA - Mametraka mise - @ ity fihodinana ity
     let allBettors = [];
     try {
       const all = await pool.query(
@@ -522,7 +518,6 @@ app.get("/api/lucky/state", auth, async (req, res) => {
         prize: Number(selectedRound.prize || 0),
         fondCommun: Number(selectedRound.tirce_pool || 0) + Number(selectedRound.quinte_pool || 0),
         totalStake: Number(selectedRound.total_stake || 0)
-        // ❌ TSY MISY tircePool / quintePool
       },
       drawnNumbers: selectedRound.drawn_numbers || [],
       tickets: t.rows.map(x => ({ ...x, stake: Number(x.stake || 0), prize: Number(x.prize || 0) })),
@@ -605,9 +600,21 @@ app.post("/api/admin/validate", isAdmin, async (req, res) => {
   finally { client.release(); }
 });
 
+// ✅ ADMIN - Rehetra - Mba tsy hisy Not Found intsony
+function sendAdminFile(res, preferred){
+  const p1 = path.join(__dirname, preferred);
+  if(fs.existsSync(p1)) return res.sendFile(p1);
+  const p2 = path.join(__dirname, "admin.html");
+  if(fs.existsSync(p2)) return res.sendFile(p2);
+  const p3 = path.join(__dirname, "admin-central.html");
+  if(fs.existsSync(p3)) return res.sendFile(p3);
+  return res.status(404).send("Admin tsy hita - Upload admin.html na admin-central.html");
+}
 app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
-app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
-app.get("/admin.html", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
+app.get("/admin", (req, res) => sendAdminFile(res, "admin.html"));
+app.get("/admin.html", (req, res) => sendAdminFile(res, "admin.html"));
+app.get("/admin-central", (req, res) => sendAdminFile(res, "admin-central.html"));
+app.get("/admin-central.html", (req, res) => sendAdminFile(res, "admin-central.html"));
 
 app.use((req, res) => {
   if (req.path.startsWith("/api/")) return res.status(404).json({ message: "Route API tsy hita." });
